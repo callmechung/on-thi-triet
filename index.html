@@ -10,6 +10,7 @@
   --line:#2b323c;--acc:#4f8cff;--acc-soft:rgba(79,140,255,.14);
   --ok:#3fb950;--ok-soft:rgba(63,185,80,.14);
   --bad:#f85149;--bad-soft:rgba(248,81,73,.14);
+  --warn:#d29922;--warn-soft:rgba(210,153,34,.15);
   --radius:12px;
 }
 :root[data-mode=light]{
@@ -17,6 +18,7 @@
   --line:#dfe4ea;--acc:#2563eb;--acc-soft:rgba(37,99,235,.10);
   --ok:#16a34a;--ok-soft:rgba(22,163,74,.11);
   --bad:#dc2626;--bad-soft:rgba(220,38,38,.10);
+  --warn:#b45309;--warn-soft:rgba(180,83,9,.12);
 }
 *{box-sizing:border-box}
 html,body{
@@ -82,12 +84,14 @@ p{margin:0 0 10px}
 .prog-stats{display:flex;gap:12px;align-items:center}
 .stat-ok{color:var(--ok);font-weight:600}
 .stat-bad{color:var(--bad);font-weight:600}
+.stat-warn{color:var(--warn);font-weight:600}
 .stat-mute{color:var(--mute)}
 .bar{
   height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;display:flex;
 }
 .bar .b-ok{background:var(--ok);transition:width .25s}
 .bar .b-bad{background:var(--bad);transition:width .25s}
+.bar .b-skip{background:var(--warn);transition:width .25s}
 
 /* Question card */
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
@@ -97,6 +101,7 @@ p{margin:0 0 10px}
 }
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
 .tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
 .tag.acc{background:var(--acc-soft);color:var(--acc)}
 
 .stem{font-size:17px;font-weight:500;line-height:1.55;margin:0 0 16px}
@@ -151,6 +156,20 @@ button.opt:not(:disabled):hover{border-color:var(--acc);background:var(--surface
 .tile b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
 .tile.ok b{color:var(--ok)}
 .tile.bad b{color:var(--bad)}
+.tile.warn b{color:var(--warn)}
+
+.skip-box{
+  margin-top:14px;padding:14px;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--line);
+}
+.skip-reasons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.chip{
+  border:1px solid var(--line);background:var(--surface);color:var(--mute);
+  padding:5px 11px;border-radius:99px;font:inherit;font-size:13px;cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.chip:hover{color:var(--ink);border-color:var(--warn)}
+.chip.on{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-weight:600}
 
 .breakdown{display:grid;gap:10px;margin-top:12px}
 .b-row{font-size:13px}
@@ -276,13 +295,15 @@ const defaultState = () => ({
   studyMode: 'all',      // 'all' | 'chapter' | 'part'
   studyChapter: 'base',
   studyPart: 0,
-  sessions: {},          // sessionKey -> { order: [qKey], idx: number, ans: { qKey: { pick, right, ord } } }
+  sessions: {},          // sessionKey -> { order: [qKey], idx: number, ans: { qKey: { pick, right, ord } | { skipped, reason, note } } }
   mistakes: {},          // qKey -> { pick: number|null, count: number, at: number }
+  skipped: {},           // qKey -> { reason: string, note: string, at: number }
   hist: []               // [{ at, scope, ok, n }]
 });
 let S = Object.assign(defaultState(), getLS(STATE_KEY) || {});
 if (!S.sessions || typeof S.sessions !== 'object') S.sessions = {};
 if (!S.mistakes || typeof S.mistakes !== 'object') S.mistakes = {};
+if (!S.skipped || typeof S.skipped !== 'object') S.skipped = {};
 if (!Array.isArray(S.hist)) S.hist = [];
 
 // Migrate theme/examDate from legacy key if first time on v2
@@ -339,6 +360,23 @@ let examScope = 'all';
 let errFilter = 'all';
 let libScope = 'all';
 let libQuery = '';
+let libOnlySkipped = false;
+let skipOpen = false;
+let skipReason = '';
+let skipNote = '';
+
+const SKIP_REASONS = [
+  'Không có trong đề thi / ngoài ĐCMH',
+  'Câu hỏi không phù hợp / sai kiến thức',
+  'Sai đáp án hoặc trùng lặp',
+  'Lý do khác'
+];
+
+function resetSkipUI() {
+  skipOpen = false;
+  skipReason = '';
+  skipNote = '';
+}
 
 /* ---------- Quản lý phiên học (không lặp câu) ---------- */
 function ensureValidSelection() {
@@ -354,12 +392,16 @@ function currentScopeKey() {
   return `part:${S.studyChapter}:${S.studyPart}`;
 }
 
-function currentPool() {
+function scopeAllItems() {
   ensureValidSelection();
   const items = allItems();
   if (S.studyMode === 'all') return items;
   if (S.studyMode === 'chapter') return items.filter(it => it.cid === S.studyChapter);
   return items.filter(it => it.cid === S.studyChapter && it.partIdx === S.studyPart);
+}
+
+function currentPool() {
+  return scopeAllItems().filter(it => !S.skipped[it.key]);
 }
 
 function currentScopeLabel() {
@@ -385,17 +427,19 @@ function createSession(pool, forceKeys = null) {
 
 function getSession() {
   const sk = currentScopeKey();
-  const pool = currentPool();
+  const scopeItems = scopeAllItems();
+  const scopeSet = new Set(scopeItems.map(it => it.key));
+  const pool = scopeItems.filter(it => !S.skipped[it.key]);
   const validSet = new Set(pool.map(it => it.key));
   let sess = S.sessions[sk];
 
-  // Validate session against current pool (e.g. if user added/removed chapters)
+  // Validate session against current pool (e.g. if user added/removed chapters or skipped questions)
   if (!sess || !Array.isArray(sess.order) || !sess.order.length) {
     sess = createSession(pool);
     S.sessions[sk] = sess;
     save();
   } else if (!sess.retryOnlyWrong) {
-    const cleanOrder = sess.order.filter(k => validSet.has(k));
+    const cleanOrder = sess.order.filter(k => scopeSet.has(k) && (sess.ans[k] || validSet.has(k)));
     const inSess = new Set(cleanOrder);
     const missing = pool.map(it => it.key).filter(k => !inSess.has(k));
     if (cleanOrder.length !== sess.order.length || missing.length) {
@@ -404,7 +448,7 @@ function getSession() {
       save();
     }
   } else {
-    const cleanOrder = sess.order.filter(k => validSet.has(k));
+    const cleanOrder = sess.order.filter(k => scopeSet.has(k) && (sess.ans[k] || validSet.has(k)));
     if (!cleanOrder.length) {
       sess = createSession(pool);
       S.sessions[sk] = sess;
@@ -452,18 +496,43 @@ function nextStudy() {
   if (sess.idx < sess.order.length && sess.ans[sess.order[sess.idx]]) {
     sess.idx++;
     sess.curOrd = optOrder();
+    resetSkipUI();
     save();
     render();
     scrollTo(0, 0);
   }
 }
 
+function skipStudy() {
+  const sess = getSession();
+  if (sess.idx >= sess.order.length) return;
+  const qKey = sess.order[sess.idx];
+  const reason = skipReason || SKIP_REASONS[0];
+  const note = cleanText(skipNote);
+  sess.ans[qKey] = { skipped: true, reason, note };
+  S.skipped[qKey] = { reason, note, at: Date.now() };
+  delete S.mistakes[qKey];
+  sess.idx++;
+  sess.curOrd = optOrder();
+  resetSkipUI();
+  save();
+  render();
+  scrollTo(0, 0);
+}
+
+function unskipQuestion(qKey) {
+  delete S.skipped[qKey];
+  save();
+  render();
+}
+
 function restartStudy(onlyWrong = false) {
   const sk = currentScopeKey();
   const pool = currentPool();
+  resetSkipUI();
   if (onlyWrong) {
     const prev = S.sessions[sk];
-    const wrongKeys = prev ? prev.order.filter(k => prev.ans[k] && !prev.ans[k].right) : [];
+    const wrongKeys = prev ? prev.order.filter(k => prev.ans[k] && !prev.ans[k].skipped && !prev.ans[k].right && !S.skipped[k]) : [];
     if (wrongKeys.length) {
       S.sessions[sk] = createSession(pool, wrongKeys);
       save();
@@ -478,10 +547,34 @@ function restartStudy(onlyWrong = false) {
   scrollTo(0, 0);
 }
 
-/* ---------- Tạo nội dung tổng hợp lỗi sai cho Gemini ---------- */
+function deleteSet(id) {
+  sets = sets.filter(x => x.id !== id);
+  putLS(KEY + ':sets', sets);
+  if (S.studyChapter === id) { S.studyChapter = 'base'; S.studyPart = 0; }
+  if (examScope === id) examScope = 'all';
+  if (errFilter === id) errFilter = 'all';
+  if (libScope === id) libScope = 'all';
+  delete S.sessions['all'];
+  delete S.sessions[`chapter:${id}`];
+  for (const sk of Object.keys(S.sessions)) {
+    if (sk.startsWith(`part:${id}:`)) delete S.sessions[sk];
+  }
+  for (const k of Object.keys(S.mistakes)) {
+    if (k.startsWith(`${id}:`)) delete S.mistakes[k];
+  }
+  for (const k of Object.keys(S.skipped)) {
+    if (k.startsWith(`${id}:`)) delete S.skipped[k];
+  }
+  if (exam && exam.items.some(x => x.it.cid === id)) exam = null;
+  resetSkipUI();
+  save();
+  render();
+}
+
+/* ---------- Tạo nội dung tổng hợp lỗi sai & phản hồi cho Gemini ---------- */
 function buildGeminiPrompt(entries) {
   if (!entries.length) return '';
-  const header = 'Tôi vừa làm bài trắc nghiệm môn Triết học Mác - Lênin và làm sai các câu dưới đây. Hãy giải thích ngắn gọn, rõ ràng cho từng câu:\n1. Vì sao đáp án tôi chọn là sai.\n2. Vì sao đáp án đúng lại đúng và từ khóa cần nhớ.\n\nDanh sách câu làm sai:';
+  const header = 'Tôi vừa làm bài trắc nghiệm môn Triết học Mác - Lênin và làm sai các câu dưới đây. Hãy ưu tiên truy xuất trực tiếp từ file ĐCMH (Đề cương môn học) và tài liệu trong NotebookLM tương ứng (gọi nguồn NotebookLM thay vì tự suy diễn/hallucinate) để giải thích ngắn gọn, rõ ràng cho từng câu:\n1. Vì sao đáp án tôi chọn là sai.\n2. Vì sao đáp án đúng lại đúng và từ khóa cần nhớ.\n\nDanh sách câu làm sai:';
   const body = entries.map((e, i) => {
     const it = e.item;
     const loc = it.pcode ? `${it.cname} - ${it.pcode}` : it.cname;
@@ -490,6 +583,18 @@ function buildGeminiPrompt(entries) {
       : 'Chưa chọn (bỏ trống)';
     const rightText = `${L[it.a]}. ${it.o[it.a]}`;
     return `${i + 1}. [${loc}] Câu ${it.id}: ${it.q}\n- Tôi chọn: ${chosenText}\n- Đáp án đúng: ${rightText}`;
+  }).join('\n\n');
+  return `${header}\n\n${body}`;
+}
+
+function buildSkippedFeedbackPrompt(entries) {
+  if (!entries.length) return '';
+  const header = 'Tôi đã bỏ qua các câu trắc nghiệm dưới đây vì không phù hợp hoặc không có trong phạm vi thi. Hãy truy xuất trực tiếp từ file ĐCMH (Đề cương môn học) trong NotebookLM tương ứng (chủ động gọi nguồn NotebookLM để trích xuất dữ liệu, tuyệt đối không tự suy diễn/hallucinate), loại bỏ nội dung ngoài ĐCMH và tạo lại các câu hỏi thay thế sát đề hơn theo đúng định dạng chuẩn (Câu X / A. B. C. D. / Đáp án:):\n\nDanh sách câu đã bỏ qua và phản hồi:';
+  const body = entries.map((e, i) => {
+    const it = e.item;
+    const loc = it.pcode ? `${it.cname} - ${it.pcode}` : it.cname;
+    const fb = e.note ? `${e.reason} — ${e.note}` : e.reason;
+    return `${i + 1}. [${loc}] Câu ${it.id}: ${it.q}\n- Phản hồi: ${fb}`;
   }).join('\n\n');
   return `${header}\n\n${body}`;
 }
@@ -521,7 +626,9 @@ function fallbackCopy(text, cb) {
 }
 
 /* ---------- Nhập đề từ Gemini (lọc sạch ký tự thừa) ---------- */
-const IMPORT_PROMPT = `Tạo cho tôi 40 câu trắc nghiệm về [TÊN CHƯƠNG] dựa trên tài liệu tôi gửi. Trả lời đúng định dạng sau, không thêm lời dẫn, không giải thích và không dùng ký tự trang trí thừa:
+const IMPORT_PROMPT = `Hãy ưu tiên truy xuất và trích xuất dữ liệu trực tiếp từ file ĐCMH (Đề cương môn học) trong NotebookLM tương ứng đã liên kết (bắt buộc chủ động gọi/đọc nguồn NotebookLM thay vì tự suy diễn hay bịa đặt/hallucinate kiến thức ngoài tài liệu).
+
+Tạo cho tôi 40 câu trắc nghiệm về [TÊN CHƯƠNG] bám sát chuẩn đầu ra và nội dung ôn tập trong file ĐCMH đó. Trả lời đúng định dạng sau, không thêm lời dẫn, không giải thích, không chèn trích dẫn [cite] và không dùng ký tự trang trí thừa:
 
 ### Phần 1: Tên mục nhỏ
 Câu 1: Nội dung câu hỏi?
@@ -531,7 +638,7 @@ C. Phương án
 D. Phương án
 Đáp án: B
 
-Yêu cầu: Đánh số câu liên tục từ 1, không lặp lại số câu.`;
+Yêu cầu: Đánh số câu liên tục từ 1, không lặp lại số câu, chỉ lấy kiến thức chắc chắn có trong file ĐCMH/NotebookLM.`;
 
 function cleanText(str) {
   return String(str || '')
@@ -657,6 +764,32 @@ function activeMistakes(scope = 'all') {
     .sort((a, b) => b.at - a.at);
 }
 
+function activeSkipped(scope = 'all') {
+  const m = itemMap();
+  return Object.entries(S.skipped)
+    .map(([k, info]) => ({ key: k, item: m.get(k), reason: info.reason, note: info.note || '', at: info.at }))
+    .filter(e => e.item && (scope === 'all' || e.item.cid === scope))
+    .sort((a, b) => b.at - a.at);
+}
+
+function renderManagedSetsCard(title = 'Các bộ đề đã thêm') {
+  if (!sets.length) return '';
+  return `<div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+      <h3 style="margin:0">${esc(title)} (${sets.length})</h3>
+      ${sets.length > 1 ? `<button class="btn sm danger" data-act="del-all-sets">Xoá tất cả</button>` : ''}
+    </div>
+    <p class="hint">Nếu thêm nhầm bộ đề, bấm Xoá hai lần để gỡ bỏ hoàn toàn.</p>
+    ${sets.map(x => `<div class="row">
+      <span><b>${esc(x.name)}</b> <span class="hint">(${x.qs.length} câu · ${x.parts.length} mục)</span></span>
+      <span style="display:flex;gap:6px;align-items:center">
+        <button class="btn sm" data-study-ch="${esc(x.id)}">Học</button>
+        <button class="btn sm danger" data-del="${esc(x.id)}">Xoá</button>
+      </span>
+    </div>`).join('')}
+  </div>`;
+}
+
 const TABS = [
   ['study', 'Học'],
   ['exam', 'Thi thử'],
@@ -740,39 +873,63 @@ function vStudy() {
         }).join('')}</select>`
       : '';
 
-    filterBar = `<div class="filters">${chSelect}${partSelect}</div>`;
+    const delBtn = ch.id !== 'base'
+      ? `<button class="btn sm danger" data-del="${esc(ch.id)}" style="flex:0 0 auto">Xoá bộ đề này</button>`
+      : '';
+
+    filterBar = `<div class="filters">${chSelect}${partSelect}${delBtn}</div>`;
   }
 
   const total = sess.order.length;
-  const answeredKeys = sess.order.filter(k => sess.ans[k]);
+  const answeredKeys = sess.order.filter(k => sess.ans[k] && !sess.ans[k].skipped);
+  const skippedKeys = sess.order.filter(k => sess.ans[k] && sess.ans[k].skipped);
+  const doneCount = answeredKeys.length + skippedKeys.length;
   const okCount = answeredKeys.filter(k => sess.ans[k].right).length;
   const badCount = answeredKeys.length - okCount;
+  const skipCount = skippedKeys.length;
   const pctOk = total ? (100 * okCount / total) : 0;
   const pctBad = total ? (100 * badCount / total) : 0;
+  const pctSkip = total ? (100 * skipCount / total) : 0;
+
+  if (!total) {
+    return modeBar + filterBar + `<div class="card empty">
+      <p style="font-weight:600;color:var(--ink);margin-bottom:4px">Không còn câu hỏi nào trong phạm vi này</p>
+      <p class="hint">Các câu hỏi trong phạm vi này đều đã bị bỏ qua. Bạn có thể xem lại và khôi phục trong mục Thư viện.</p>
+      <div class="actions" style="justify-content:center">
+        <button class="btn pri" data-act="open-skipped">Xem câu đã bỏ qua</button>
+      </div>
+    </div>`;
+  }
 
   const progressCard = `<div class="card" style="padding:14px 18px">
     <div class="prog-head">
       <span><b>${esc(currentScopeLabel())}</b>${sess.retryOnlyWrong ? ' <span class="tag acc">Ôn câu sai</span>' : ''}</span>
       <div class="prog-stats">
-        <span class="stat-mute">${answeredKeys.length}/${total} câu</span>
+        <span class="stat-mute">${doneCount}/${total} câu</span>
         <span class="stat-ok">Đúng ${okCount}</span>
         <span class="stat-bad">Sai ${badCount}</span>
+        ${skipCount ? `<span class="stat-warn">Bỏ qua ${skipCount}</span>` : ''}
       </div>
     </div>
-    <div class="bar"><div class="b-ok" style="width:${pctOk}%"></div><div class="b-bad" style="width:${pctBad}%"></div></div>
+    <div class="bar"><div class="b-ok" style="width:${pctOk}%"></div><div class="b-bad" style="width:${pctBad}%"></div><div class="b-skip" style="width:${pctSkip}%"></div></div>
   </div>`;
 
   // Màn hình tổng kết khi hoàn thành toàn bộ số câu trong chế độ hiện tại
   if (sess.idx >= total) {
-    const acc = total ? Math.round(100 * okCount / total) : 0;
+    const acc = answeredKeys.length ? Math.round(100 * okCount / answeredKeys.length) : 0;
     const wrongEntries = sess.order
-      .filter(k => sess.ans[k] && !sess.ans[k].right)
+      .filter(k => sess.ans[k] && !sess.ans[k].skipped && !sess.ans[k].right)
       .map(k => ({ key: k, item: map.get(k), pick: sess.ans[k].pick, ord: sess.ans[k].ord }))
       .filter(e => e.item);
+    const skippedEntries = sess.order
+      .filter(k => sess.ans[k] && sess.ans[k].skipped)
+      .map(k => ({ key: k, item: map.get(k), reason: sess.ans[k].reason, note: sess.ans[k].note || '' }))
+      .filter(e => e.item);
 
-    // Thống kê chi tiết theo chương hoặc mục nhỏ
+    // Thống kê chi tiết theo chương hoặc mục nhỏ (không tính câu bỏ qua vào mẫu số)
     const groups = new Map();
     for (const k of sess.order) {
+      if (sess.ans[k]?.skipped) continue;
       const it = map.get(k);
       if (!it) continue;
       const gKey = S.studyMode === 'all' ? it.cname : (it.pcode ? `${it.pcode} ${it.pname}` : it.pname);
@@ -806,6 +963,23 @@ function vStudy() {
         </div>`
       : '';
 
+    const skipFeedbackText = buildSkippedFeedbackPrompt(skippedEntries);
+    const skipBox = skippedEntries.length
+      ? `<div class="card">
+          <h3 style="margin-top:0">Phản hồi ${skippedEntries.length} câu đã bỏ qua gửi Gemini</h3>
+          <p class="hint">Các câu này đã được ẩn khỏi các phiên học và thi thử sau. Copy gửi Gemini để đối chiếu lại file ĐCMH trong NotebookLM và tạo câu thay thế.</p>
+          <textarea id="session-skip-gemini" readonly rows="7">${esc(skipFeedbackText)}</textarea>
+          <div class="actions">
+            <button class="btn pri" data-act="copy-session-skip">Copy feedback gửi Gemini</button>
+            <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+          </div>
+          ${skippedEntries.map(e => `<div class="row">
+            <span><b>Câu ${e.item.id}:</b> ${esc(e.item.q)}<br><span class="tag warn">${esc(e.reason)}</span>${e.note ? ` <span class="hint">${esc(e.note)}</span>` : ''}</span>
+            ${S.skipped[e.key] ? `<button class="btn sm" data-unskip="${esc(e.key)}">Khôi phục</button>` : '<span class="tag ok">Đã khôi phục</span>'}
+          </div>`).join('')}
+        </div>`
+      : '';
+
     const wrongCards = wrongEntries.length
       ? `<h3>Các câu làm sai (${wrongEntries.length})</h3>` +
         wrongEntries.map(e => reviewCard(e.item, e.ord || [0, 1, 2, 3], e.pick, '<span class="tag bad">Sai</span>')).join('')
@@ -815,8 +989,9 @@ function vStudy() {
       <h2>Hoàn thành chế độ học</h2>
       <p class="hint">${esc(currentScopeLabel())}</p>
       <div class="tiles">
-        <div class="tile ok"><b>${okCount}/${total}</b><span class="hint">Câu đúng</span></div>
+        <div class="tile ok"><b>${okCount}/${answeredKeys.length}</b><span class="hint">Câu đúng</span></div>
         <div class="tile bad"><b>${badCount}</b><span class="hint">Câu sai</span></div>
+        ${skipCount ? `<div class="tile warn"><b>${skipCount}</b><span class="hint">Đã bỏ qua</span></div>` : ''}
         <div class="tile"><b>${acc}%</b><span class="hint">Tỉ lệ chính xác</span></div>
       </div>
       ${breakdownHtml}
@@ -824,7 +999,7 @@ function vStudy() {
         ${wrongEntries.length ? `<button class="btn pri" data-act="retry-wrong">Làm lại ${wrongEntries.length} câu sai</button>` : ''}
         <button class="btn ${wrongEntries.length ? '' : 'pri'}" data-act="restart-study">Làm lại toàn bộ</button>
       </div>
-    </div>` + geminiBox + wrongCards;
+    </div>` + geminiBox + skipBox + wrongCards;
   }
 
   // Đang làm câu hiện tại
@@ -835,25 +1010,45 @@ function vStudy() {
     return '';
   }
   const done = sess.ans[qKey];
-  const ord = done ? done.ord : sess.curOrd;
+  const ord = done && done.ord ? done.ord : sess.curOrd;
   const loc = it.pcode ? `${it.pcode} ${it.pname}` : it.pname;
 
   const optsHtml = ord.map((origIdx, pos) => {
     let cls = '';
-    if (done) {
+    if (done && !done.skipped) {
       cls = origIdx === it.a ? 'right' : origIdx === done.pick ? 'wrong' : 'dim';
     }
     return optButton(it, origIdx, pos, cls, done ? 'disabled' : `data-opt="${pos}"`);
   }).join('');
 
+  const curReason = skipReason || SKIP_REASONS[0];
+  const skipPanel = skipOpen
+    ? `<div class="skip-box">
+        <div style="font-weight:600;font-size:14px">Bỏ qua câu này & ghi nhận phản hồi</div>
+        <div class="hint">Câu này sẽ không tính điểm và được ẩn khỏi các lần học/thi thử sau (có thể khôi phục trong Thư viện).</div>
+        <div class="skip-reasons">${SKIP_REASONS.map(r =>
+          `<button class="chip ${curReason === r ? 'on' : ''}" data-sreason="${esc(r)}">${esc(r)}</button>`
+        ).join('')}</div>
+        <input type="text" id="skip-note" value="${esc(skipNote)}" placeholder="Ghi chú thêm (không bắt buộc, VD: không nằm trong ĐCMH, sai kiến thức...)" aria-label="Ghi chú phản hồi">
+        <div class="actions" style="margin-top:10px">
+          <button class="btn pri sm" data-act="confirm-skip">Xác nhận bỏ qua</button>
+          <button class="btn sm" data-act="toggle-skip">Huỷ</button>
+        </div>
+      </div>`
+    : '';
+
   const fbHtml = done
     ? `<div class="fb ${done.right ? 'ok' : 'bad'}">
         <span>${done.right ? 'Chính xác' : `Chưa đúng — Đáp án đúng là ${L[ord.indexOf(it.a)]}`}</span>
-        <button class="btn pri sm" data-act="next">${sess.idx + 1 >= total ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
+        <span style="display:flex;gap:6px;align-items:center">
+          <button class="btn sm" data-act="toggle-skip">Báo không phù hợp</button>
+          <button class="btn pri sm" data-act="next">${sess.idx + 1 >= total ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
+        </span>
       </div>`
     : `<div class="actions">
         <span class="hint">Phím 1–4 để chọn đáp án</span>
         <span class="sp"></span>
+        <button class="btn sm" data-act="toggle-skip">Bỏ qua / Báo câu</button>
         <button class="btn sm" data-act="restart-study">Làm lại từ đầu</button>
       </div>`;
 
@@ -866,14 +1061,16 @@ function vStudy() {
     <p class="stem">${esc(it.q)}</p>
     <div class="opts">${optsHtml}</div>
     ${fbHtml}
+    ${skipPanel}
   </div>`;
 }
 
 /* ---------- Tab: Thi thử ---------- */
 function startExam(n, mins) {
-  const pool = examScope === 'all'
+  const pool = (examScope === 'all'
     ? allItems()
-    : allItems().filter(it => it.cid === examScope);
+    : allItems().filter(it => it.cid === examScope)).filter(it => !S.skipped[it.key]);
+  if (!pool.length) return;
   const picked = mix(pool).slice(0, Math.min(n, pool.length));
   exam = {
     scopeName: examScope === 'all' ? 'Tất cả các chương' : findChapter(examScope).name,
@@ -907,7 +1104,8 @@ function submitExam() {
 function vExam() {
   if (!exam) {
     const chapters = allChapters();
-    const pool = examScope === 'all' ? allItems() : allItems().filter(it => it.cid === examScope);
+    const activeAll = allItems().filter(it => !S.skipped[it.key]);
+    const pool = examScope === 'all' ? activeAll : activeAll.filter(it => it.cid === examScope);
     const counts = [...new Set([10, 20, 40, pool.length].filter(n => n > 0 && n <= pool.length))].sort((a, b) => a - b);
 
     const histHtml = S.hist.length
@@ -918,15 +1116,20 @@ function vExam() {
 
     return `<div class="card">
       <h2>Thi thử</h2>
-      <p class="hint">Câu hỏi được chọn ngẫu nhiên không lặp, chấm điểm sau khi nộp. Các câu sai sẽ tự động lưu vào mục Lỗi sai.</p>
+      <p class="hint">Câu hỏi được chọn ngẫu nhiên không lặp (tự động loại trừ các câu đã bỏ qua), chấm điểm sau khi nộp. Các câu sai sẽ tự động lưu vào mục Lỗi sai.</p>
       <div class="filters" style="margin-top:12px">
         <select id="exam-scope" aria-label="Phạm vi thi thử">
-          <option value="all" ${examScope === 'all' ? 'selected' : ''}>Tất cả các chương (${allItems().length} câu)</option>
-          ${chapters.map(c => `<option value="${esc(c.id)}" ${examScope === c.id ? 'selected' : ''}>${esc(c.name)} (${c.qs.length} câu)</option>`).join('')}
+          <option value="all" ${examScope === 'all' ? 'selected' : ''}>Tất cả các chương (${activeAll.length} câu)</option>
+          ${chapters.map(c => {
+            const cnt = activeAll.filter(it => it.cid === c.id).length;
+            return `<option value="${esc(c.id)}" ${examScope === c.id ? 'selected' : ''}>${esc(c.name)} (${cnt} câu)</option>`;
+          }).join('')}
         </select>
       </div>
       <div class="actions">
-        ${counts.map(n => `<button class="btn pri" data-exam="${n},${Math.ceil(n * 0.75)}">${n} câu (${Math.ceil(n * 0.75)} phút)</button>`).join('')}
+        ${counts.length
+          ? counts.map(n => `<button class="btn pri" data-exam="${n},${Math.ceil(n * 0.75)}">${n} câu (${Math.ceil(n * 0.75)} phút)</button>`).join('')
+          : '<span class="hint">Không có câu hỏi khả dụng trong phạm vi này.</span>'}
       </div>
     </div>` + histHtml;
   }
@@ -1037,21 +1240,60 @@ function renderLibItems() {
   const f = libQuery.trim().toLowerCase();
   const items = allItems().filter(it => {
     if (libScope !== 'all' && it.cid !== libScope) return false;
+    if (libOnlySkipped && !S.skipped[it.key]) return false;
     if (!f) return true;
-    return (it.q + ' ' + it.o.join(' ') + ' ' + it.pname).toLowerCase().includes(f);
+    const sk = S.skipped[it.key];
+    const extra = sk ? ` ${sk.reason} ${sk.note || ''}` : '';
+    return (it.q + ' ' + it.o.join(' ') + ' ' + it.pname + extra).toLowerCase().includes(f);
   });
   if (!items.length) return '<p class="hint">Không tìm thấy câu hỏi phù hợp.</p>';
-  return items.map(it => `<div class="lib-item">
-    <div class="hint" style="margin-bottom:2px">${esc(it.cname)} · ${esc(it.pcode ? `${it.pcode} ${it.pname}` : it.pname)}</div>
-    <div><b>Câu ${it.id}.</b> ${esc(it.q)}</div>
-    <div class="lib-ans">${L[it.a]}. ${esc(it.o[it.a])}</div>
-  </div>`).join('');
+  return items.map(it => {
+    const sk = S.skipped[it.key];
+    const skipMeta = sk
+      ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span class="tag warn">Đã bỏ qua: ${esc(sk.reason)}</span>
+          ${sk.note ? `<span class="hint">${esc(sk.note)}</span>` : ''}
+          <button class="btn sm" data-unskip="${esc(it.key)}">Khôi phục</button>
+        </div>`
+      : '';
+    return `<div class="lib-item">
+      <div class="hint" style="margin-bottom:2px">${esc(it.cname)} · ${esc(it.pcode ? `${it.pcode} ${it.pname}` : it.pname)}</div>
+      <div><b>Câu ${it.id}.</b> ${esc(it.q)}</div>
+      <div class="lib-ans">${L[it.a]}. ${esc(it.o[it.a])}</div>
+      ${skipMeta}
+    </div>`;
+  }).join('');
 }
 
 function vLib() {
   const chapters = allChapters();
-  return `<div class="card">
-    <h2>Thư viện câu hỏi</h2>
+  const skippedAll = activeSkipped('all');
+  const skippedScoped = activeSkipped(libScope);
+  if (!skippedAll.length && libOnlySkipped) libOnlySkipped = false;
+
+  const modeSeg = skippedAll.length
+    ? `<div class="seg" role="tablist" aria-label="Lọc thư viện">
+        <button data-libskip="0" class="${!libOnlySkipped ? 'on' : ''}">Tất cả câu hỏi (${allItems().length})</button>
+        <button data-libskip="1" class="${libOnlySkipped ? 'on' : ''}">Đã bỏ qua (${skippedAll.length})</button>
+      </div>`
+    : '';
+
+  const skipFeedbackCard = libOnlySkipped && skippedScoped.length
+    ? `<div class="card">
+        <h3 style="margin-top:0">Tổng hợp ${skippedScoped.length} câu đã bỏ qua gửi Gemini</h3>
+        <p class="hint">Copy phản hồi dưới đây gửi Gemini để đối chiếu lại file ĐCMH trong NotebookLM và tạo câu thay thế.</p>
+        <textarea id="lib-skip-gemini" readonly rows="7">${esc(buildSkippedFeedbackPrompt(skippedScoped))}</textarea>
+        <div class="actions">
+          <button class="btn pri" data-act="copy-lib-skip">Copy feedback gửi Gemini</button>
+          <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+          <span class="sp"></span>
+          <button class="btn danger" data-act="clear-skip">Khôi phục tất cả</button>
+        </div>
+      </div>`
+    : '';
+
+  return modeSeg + skipFeedbackCard + `<div class="card">
+    <h2>${libOnlySkipped ? 'Câu hỏi đã bỏ qua' : 'Thư viện câu hỏi'}</h2>
     <div class="filters" style="margin-top:10px">
       ${chapters.length > 1 ? `<select id="lib-scope" aria-label="Lọc theo chương">
         <option value="all" ${libScope === 'all' ? 'selected' : ''}>Tất cả các chương (${allItems().length})</option>
@@ -1065,10 +1307,10 @@ function vLib() {
 
 /* ---------- Tab: Nhập đề ---------- */
 function vImport() {
-  return `<div class="card">
+  return renderManagedSetsCard('Các bộ đề đã thêm') + `<div class="card">
     <h2>Nhập đề từ Gemini</h2>
-    <p class="hint">1. Copy câu lệnh mẫu dưới đây và gửi cho Gemini kèm tài liệu học.</p>
-    <textarea id="prompt" readonly rows="8">${esc(IMPORT_PROMPT)}</textarea>
+    <p class="hint">1. Copy câu lệnh mẫu dưới đây và gửi cho Gemini (ưu tiên dùng cùng NotebookLM có file ĐCMH môn học để Gemini tự trích xuất dữ liệu, tránh bịa kiến thức).</p>
+    <textarea id="prompt" readonly rows="10">${esc(IMPORT_PROMPT)}</textarea>
     <div class="actions">
       <button class="btn" data-act="copy-prompt">Copy câu lệnh</button>
       <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
@@ -1079,13 +1321,7 @@ function vImport() {
     <div class="actions"><button class="btn pri" data-act="import">Lưu bộ đề</button></div>
     <div id="msg" style="margin-top:10px"></div>
     <p class="hint" style="margin-top:10px">Đề nhập thêm được lưu cục bộ trên trình duyệt này.</p>
-  </div>` + (sets.length ? `<div class="card">
-    <h3 style="margin-top:0">Các chương đã nhập</h3>
-    ${sets.map(x => `<div class="row">
-      <span><b>${esc(x.name)}</b> <span class="hint">(${x.qs.length} câu · ${x.parts.length} mục)</span></span>
-      <button class="btn sm danger" data-del="${esc(x.id)}">Xoá</button>
-    </div>`).join('')}
-  </div>` : '');
+  </div>`;
 }
 
 /* ---------- Tab: Cài đặt ---------- */
@@ -1105,11 +1341,11 @@ function vSet() {
       <button class="btn sm" data-act="theme">${S.mode === 'dark' ? 'Tối' : 'Sáng'}</button>
     </div>
     <div class="row">
-      <span>Xoá toàn bộ tiến độ học và lỗi sai</span>
+      <span>Xoá toàn bộ tiến độ học, lỗi sai và câu đã bỏ qua</span>
       <button class="btn sm danger" data-act="reset">Xoá dữ liệu</button>
     </div>
     <p class="hint" style="margin-top:12px">Dữ liệu học tập được lưu trực tiếp trên trình duyệt của bạn.</p>
-  </div>`;
+  </div>` + renderManagedSetsCard('Quản lý bộ đề đã thêm');
 }
 
 /* ---------- Render & Events ---------- */
@@ -1125,8 +1361,29 @@ document.addEventListener('click', e => {
   if (!b) return;
   const d = b.dataset;
 
-  if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); return; }
-  if (d.smode) { S.studyMode = d.smode; save(); render(); return; }
+  if (d.tab) { tab = d.tab; resetSkipUI(); render(); scrollTo(0, 0); return; }
+  if (d.smode) { S.studyMode = d.smode; resetSkipUI(); save(); render(); return; }
+  if (d.libskip != null) { libOnlySkipped = d.libskip === '1'; render(); return; }
+  if (d.studyCh) {
+    S.studyMode = 'chapter';
+    S.studyChapter = d.studyCh;
+    S.studyPart = 0;
+    resetSkipUI();
+    save();
+    tab = 'study';
+    render();
+    scrollTo(0, 0);
+    return;
+  }
+  if (d.sreason) {
+    skipReason = d.sreason;
+    render();
+    return;
+  }
+  if (d.unskip) {
+    unskipQuestion(d.unskip);
+    return;
+  }
   if (d.opt != null) { answerStudy(+d.opt); return; }
   if (d.exam) { startExam(...d.exam.split(',').map(Number)); return; }
   if (d.ex) {
@@ -1145,24 +1402,32 @@ document.addEventListener('click', e => {
   }
   if (d.del) {
     if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để xoá'; return; }
-    sets = sets.filter(x => x.id !== d.del);
-    putLS(KEY + ':sets', sets);
-    if (S.studyChapter === d.del) { S.studyChapter = 'base'; S.studyPart = 0; }
-    if (examScope === d.del) examScope = 'all';
-    if (errFilter === d.del) errFilter = 'all';
-    if (libScope === d.del) libScope = 'all';
-    delete S.sessions['all'];
-    save();
-    render();
+    deleteSet(d.del);
     return;
   }
 
   switch (d.act) {
     case 'next': return nextStudy();
+    case 'toggle-skip':
+      skipOpen = !skipOpen;
+      if (skipOpen && !skipReason) skipReason = SKIP_REASONS[0];
+      render();
+      if (skipOpen) $('#skip-note')?.focus();
+      return;
+    case 'confirm-skip': return skipStudy();
+    case 'open-skipped':
+      libOnlySkipped = true;
+      tab = 'lib';
+      resetSkipUI();
+      render();
+      scrollTo(0, 0);
+      return;
     case 'restart-study': return restartStudy(false);
     case 'retry-wrong': return restartStudy(true);
     case 'copy-prompt': return copyText(IMPORT_PROMPT, b);
     case 'copy-session-err': return copyText($('#session-gemini')?.value || '', b);
+    case 'copy-session-skip': return copyText($('#session-skip-gemini')?.value || '', b);
+    case 'copy-lib-skip': return copyText($('#lib-skip-gemini')?.value || '', b);
     case 'copy-exam-err': return copyText($('#exam-gemini')?.value || '', b);
     case 'copy-all-err': return copyText($('#gemini-box')?.value || '', b);
     case 'clear-err':
@@ -1172,6 +1437,17 @@ document.addEventListener('click', e => {
         for (const e of activeMistakes(errFilter)) delete S.mistakes[e.key];
       }
       save(); render(); return;
+    case 'clear-skip':
+      if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để khôi phục hết'; return; }
+      if (libScope === 'all') { S.skipped = {}; }
+      else {
+        for (const e of activeSkipped(libScope)) delete S.skipped[e.key];
+      }
+      save(); render(); return;
+    case 'del-all-sets':
+      if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để xoá hết bộ đề'; return; }
+      for (const x of sets.slice()) deleteSet(x.id);
+      return;
     case 'import': return doImport();
     case 'submit':
       if (exam.items.some(x => x.pick == null) && !d.sure) {
@@ -1199,8 +1475,8 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const id = e.target.id;
-  if (id === 'sel-ch') { S.studyChapter = e.target.value; S.studyPart = 0; save(); render(); }
-  else if (id === 'sel-part') { S.studyPart = +e.target.value; save(); render(); }
+  if (id === 'sel-ch') { S.studyChapter = e.target.value; S.studyPart = 0; resetSkipUI(); save(); render(); }
+  else if (id === 'sel-part') { S.studyPart = +e.target.value; resetSkipUI(); save(); render(); }
   else if (id === 'exam-scope') { examScope = e.target.value; render(); }
   else if (id === 'err-scope') { errFilter = e.target.value; render(); }
   else if (id === 'lib-scope') { libScope = e.target.value; render(); }
@@ -1210,6 +1486,7 @@ document.addEventListener('input', e => {
   const id = e.target.id;
   if (id === 'find') { libQuery = e.target.value; $('#lib-list').innerHTML = renderLibItems(); }
   else if (id === 'when') { S.examDate = e.target.value; save(); tick(); }
+  else if (id === 'skip-note') { skipNote = e.target.value; }
 });
 
 document.addEventListener('keydown', e => {
