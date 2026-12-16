@@ -3,239 +3,1228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SP1031 Cram — Triết chương 3</title>
+<title>Ôn thi Triết học · SP1031</title>
 <style>
-:root{--bg:#111418;--card:#1a1f25;--ink:#e6e9ee;--mute:#9aa5b1;--line:#2c333b;--acc:#6b9bff;--acc2:#1e2a40;--ok:#4cc27e;--okbg:#15291d;--bad:#ff6b5e;--badbg:#341a18;--warn:#f0b250;--warnbg:#33270f}
-:root[data-mode=light]{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--mute:#5f6b7a;--line:#e3e7ec;--acc:#2f6fed;--acc2:#e8f0ff;--ok:#1a8f4c;--okbg:#e6f6ec;--bad:#c9372c;--badbg:#fdeceb;--warn:#b26a00;--warnbg:#fff4df}
+:root{
+  --bg:#0f1216;--surface:#161b22;--surface2:#1c222b;--ink:#e6edf3;--mute:#8b949e;
+  --line:#2b323c;--acc:#4f8cff;--acc-soft:rgba(79,140,255,.14);
+  --ok:#3fb950;--ok-soft:rgba(63,185,80,.14);
+  --bad:#f85149;--bad-soft:rgba(248,81,73,.14);
+  --radius:12px;
+}
+:root[data-mode=light]{
+  --bg:#f5f7fa;--surface:#ffffff;--surface2:#f0f3f7;--ink:#1c2128;--mute:#57606a;
+  --line:#dfe4ea;--acc:#2563eb;--acc-soft:rgba(37,99,235,.10);
+  --ok:#16a34a;--ok-soft:rgba(22,163,74,.11);
+  --bad:#dc2626;--bad-soft:rgba(220,38,38,.10);
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-#top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
-.brand{font-weight:700}.brand span{color:var(--acc)}
-.clock{font-weight:600;font-variant-numeric:tabular-nums}.clock.low{color:var(--bad)}
-.mini{display:flex;gap:10px;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
-nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
-nav button{border:0;background:none;color:var(--mute);padding:6px 10px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer}
-nav button.on{background:var(--acc2);color:var(--acc);font-weight:600}
-main{max-width:780px;margin:0 auto;padding:14px 12px 80px}
-.banner{background:var(--acc2);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:12px}
-h2{margin:0 0 8px;font-size:20px}h3{font-size:16px;margin:18px 0 8px}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mute)}
-.tag.new{background:var(--acc2);color:var(--acc);border-color:transparent}
-.tag.due{background:var(--warnbg);color:var(--warn);border-color:transparent}
-.tag.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
-.stem{font-size:18px;font-weight:500;margin:4px 0 14px}
-.opts{display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:48px}
-button.opt:not(:disabled):hover{border-color:var(--acc)}
-.opt:disabled{cursor:default}
-.opt .k{flex:0 0 24px;height:24px;border-radius:6px;background:var(--bg);color:var(--mute);font-size:13px;font-weight:700;display:grid;place-items:center}
-.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.right .k{background:var(--ok);color:var(--bg)}
-.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .k{background:var(--bad);color:var(--bg)}
-.opt.dim{opacity:.55}.opt.picked{border-color:var(--acc);background:var(--acc2)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:9px;font:inherit;font-size:15px;cursor:pointer;min-height:42px}
-.btn:hover{border-color:var(--acc)}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.btn.on{background:var(--warnbg);border-color:var(--warn);color:var(--warn);font-weight:600}
-kbd{font:12px ui-monospace,Menlo,monospace;padding:1px 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;background:var(--bg);color:var(--mute)}
+html,body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);
+}
+.head-inner{
+  max-width:820px;margin:0 auto;padding:10px 16px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.brand{font-weight:700;font-size:15px;letter-spacing:-.01em;margin-right:auto}
+.brand span{color:var(--acc)}
+.clock{font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.clock.low{color:var(--bad)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{
+  border:0;background:transparent;color:var(--mute);
+  padding:6px 11px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s;
+}
+nav button:hover{color:var(--ink);background:var(--surface2)}
+nav button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.badge{
+  font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:99px;
+  background:var(--bad-soft);color:var(--bad);
+}
+
+main{max-width:820px;margin:0 auto;padding:20px 16px 80px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;margin-bottom:14px;
+}
+h2{margin:0 0 6px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+h3{margin:18px 0 10px;font-size:15px;font-weight:600}
+p{margin:0 0 10px}
 .hint{color:var(--mute);font-size:13px}
-.fb{margin-top:14px;padding:10px 12px;border-radius:10px;font-weight:600}
-.fb.ok{background:var(--okbg);color:var(--ok)}.fb.bad{background:var(--badbg);color:var(--bad)}.fb.warn{background:var(--warnbg);color:var(--warn)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
-.tile{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}.tile b{display:block;font-size:24px}
-.bar{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;display:flex;margin:4px 0 12px}
-.bar i{background:var(--ok)}.bar u{background:var(--warn)}
-input,select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
-input[type=search]{width:100%;margin-bottom:10px}
-.lib{padding:10px 0;border-top:1px solid var(--line)}.lib .ans{color:var(--ok);font-weight:600}
-.field{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
-@media(max-width:560px){nav{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}.keys{display:none}}
+.small{font-size:13px}
+
+/* Mode selector */
+.seg{
+  display:inline-flex;gap:4px;padding:4px;border-radius:10px;
+  background:var(--surface);border:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap;
+}
+.seg button{
+  border:0;background:transparent;color:var(--mute);padding:7px 14px;border-radius:7px;
+  font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:background .15s,color .15s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--acc);color:#fff;font-weight:600}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters select{flex:1;min-width:200px}
+
+/* Progress bar */
+.prog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:8px;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.prog-stats{display:flex;gap:12px;align-items:center}
+.stat-ok{color:var(--ok);font-weight:600}
+.stat-bad{color:var(--bad);font-weight:600}
+.stat-mute{color:var(--mute)}
+.bar{
+  height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;display:flex;
+}
+.bar .b-ok{background:var(--ok);transition:width .25s}
+.bar .b-bad{background:var(--bad);transition:width .25s}
+
+/* Question card */
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.tag{
+  font-size:12px;padding:2px 9px;border-radius:99px;
+  background:var(--surface2);color:var(--mute);font-weight:500;
+}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.bad{background:var(--bad-soft);color:var(--bad)}
+.tag.acc{background:var(--acc-soft);color:var(--acc)}
+
+.stem{font-size:17px;font-weight:500;line-height:1.55;margin:0 0 16px}
+.opts{display:grid;gap:9px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;
+  transition:border-color .15s,background .15s;
+}
+button.opt:not(:disabled):hover{border-color:var(--acc);background:var(--surface2)}
+.opt:disabled{cursor:default}
+.opt .k{
+  flex:0 0 24px;height:24px;border-radius:6px;background:var(--surface2);color:var(--mute);
+  font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px;
+}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt.dim{opacity:.48}
+.opt.picked{border-color:var(--acc);background:var(--acc-soft)}
+.opt.picked .k{background:var(--acc);color:#fff}
+
+.fb{
+  margin-top:14px;padding:10px 14px;border-radius:9px;font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.sp{flex:1}
+.btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:8px 14px;border-radius:9px;font:inherit;font-size:14px;font-weight:500;
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+  transition:border-color .15s,background .15s;
+}
+.btn:hover{border-color:var(--acc);background:var(--surface2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{opacity:.92}
+.btn.danger{color:var(--bad);border-color:var(--bad-soft)}
+.btn.danger:hover{background:var(--bad-soft);border-color:var(--bad)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:7px}
+
+/* Summary grid */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.tile{
+  padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);
+}
+.tile b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile.ok b{color:var(--ok)}
+.tile.bad b{color:var(--bad)}
+
+.breakdown{display:grid;gap:10px;margin-top:12px}
+.b-row{font-size:13px}
+.b-row-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+
+/* Forms & Lists */
+textarea,input,select{
+  font:inherit;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:9px;padding:9px 12px;max-width:100%;
+}
+textarea{width:100%;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+input[type=search],input[type=text]{width:100%}
+.row{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  padding:12px 0;border-top:1px solid var(--line);
+}
+.row:first-of-type{border-top:0;padding-top:4px}
+.lib-item{padding:12px 0;border-top:1px solid var(--line)}
+.lib-item:first-child{border-top:0;padding-top:0}
+.lib-ans{color:var(--ok);font-weight:600;margin-top:4px;font-size:14px}
+.notice{
+  padding:11px 14px;border-radius:9px;background:var(--surface2);border:1px solid var(--line);
+  font-size:13px;color:var(--mute);margin-bottom:14px;
+}
+.empty{text-align:center;padding:28px 16px;color:var(--mute)}
+
+@media(max-width:600px){
+  .head-inner{padding:8px 12px}
+  nav{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  nav button{white-space:nowrap}
+  .card{padding:16px}
+  .stem{font-size:16px}
+}
 </style>
 </head>
 <body>
-<header id="top">
-  <div class="brand">SP1031 <span>Cram</span></div>
-  <div class="clock" id="clock"></div>
-  <div class="mini" id="mini"></div>
-  <nav id="nav"></nav>
+<header>
+  <div class="head-inner">
+    <div class="brand">Ôn thi Triết <span>SP1031</span></div>
+    <div class="clock" id="clock"></div>
+    <nav id="nav"></nav>
+  </div>
 </header>
 <main id="main"></main>
 <script>
-const D={"parts": [{"name": "Học thuyết hình thái kinh tế - xã hội", "code": "3.1"}, {"name": "Giai cấp và dân tộc", "code": "3.2"}, {"name": "Nhà nước và cách mạng xã hội", "code": "3.3"}, {"name": "Ý thức xã hội", "code": "3.4"}, {"name": "Triết học về con người", "code": "3.5"}], "qs": [{"id": 1, "lo": "L.O.1.1", "part": 0, "q": "Tiền đề trực tiếp tạo ra tư liệu sinh hoạt nhằm duy trì sự tồn tại và phát triển của xã hội loài người là hoạt động nào?", "o": ["Hoạt động sản xuất ra của cải vật chất của con người.", "Hoạt động nghiên cứu khoa học và sáng tạo nghệ thuật.", "Hoạt động đấu tranh chính trị và cải cách pháp luật.", "Hoạt động giao lưu văn hóa và truyền bá tôn giáo."], "a": 0}, {"id": 2, "lo": "L.O.1.1", "part": 0, "q": "Theo quan điểm của chủ nghĩa duy vật lịch sử, phương thức sản xuất là sự thống nhất biện chứng giữa hai yếu tố nào?", "o": ["Cơ sở hạ tầng kinh tế và kiến trúc thượng tầng.", "Lực lượng sản xuất và quan hệ sản xuất tương ứng.", "Tồn tại xã hội vật chất và ý thức xã hội.", "Đối tượng lao động tự nhiên và công cụ lao động."], "a": 1}, {"id": 3, "lo": "L.O.1.1", "part": 0, "q": "Trong cấu trúc của lực lượng sản xuất, nhân tố nào giữ vai trò hàng đầu và quyết định nhất đối với toàn bộ quá trình sản xuất?", "o": ["Hệ thống đối tượng lao động có sẵn trong tự nhiên.", "Hệ thống phương tiện vận tải và kho bãi lưu trữ.", "Người lao động với tri thức, kỹ năng và thể lực.", "Tài nguyên khoáng sản và điều kiện địa lý thuận lợi."], "a": 2}, {"id": 4, "lo": "L.O.1.1", "part": 0, "q": "Yếu tố nào trong lực lượng sản xuất được xem là động nhất, cách mạng nhất và là thước đo trình độ chinh phục tự nhiên của con người?", "o": ["Trình độ phân công lao động trong từng công xưởng.", "Các nguồn nguyên liệu thô khai thác từ tự nhiên.", "Hệ thống đường giao thông và mạng lưới điện lực.", "Hệ thống công cụ lao động do con người chế tạo."], "a": 3}, {"id": 5, "lo": "L.O.1.1", "part": 0, "q": "Trong điều kiện cuộc Cách mạng công nghiệp hiện đại ngày nay, yếu tố nào đã chuyển hóa và trở thành lực lượng sản xuất trực tiếp?", "o": ["Khoa học và công nghệ hiện đại.", "Hệ thống pháp luật và nhà nước.", "Các định chế tôn giáo và đạo đức.", "Nghệ thuật truyền thống và văn học."], "a": 0}, {"id": 6, "lo": "L.O.1.1", "part": 0, "q": "Trong ba mặt cấu thành quan hệ sản xuất, mặt nào giữ vai trò xuất phát, cơ bản và quyết định hai mặt còn lại?", "o": ["Quan hệ về tổ chức và quản lý quá trình sản xuất.", "Quan hệ về sở hữu đối với những tư liệu sản xuất.", "Quan hệ về phân phối sản phẩm lao động làm ra.", "Quan hệ về trao đổi hàng hóa trên thị trường chung."], "a": 1}, {"id": 7, "lo": "L.O.1.1", "part": 0, "q": "Quy luật xã hội nào giữ vai trò là quy luật cơ bản nhất chi phối toàn bộ sự vận động và phát triển của lịch sử xã hội loài người?", "o": ["Quy luật đấu tranh giai cấp trong các xã hội có đối kháng.", "Quy luật tồn tại xã hội quyết định toàn bộ ý thức xã hội.", "Quy luật quan hệ sản xuất phù hợp trình độ lực lượng sản xuất.", "Quy luật cơ sở hạ tầng quyết định toàn bộ kiến trúc thượng tầng."], "a": 2}, {"id": 8, "lo": "L.O.2.1", "part": 0, "q": "Theo quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất, quan hệ sản xuất sẽ kìm hãm lực lượng sản xuất khi nào?", "o": ["Khi quan hệ sản xuất được xây dựng dựa trên chế độ công hữu.", "Khi quan hệ sản xuất thích ứng kịp thời với công cụ lao động.", "Khi quan hệ sản xuất thúc đẩy phân công lao động chuyên môn hóa.", "Khi quan hệ sản xuất lạc hậu hơn hoặc vượt trước giả tạo trình độ."], "a": 3}, {"id": 9, "lo": "L.O.1.1", "part": 0, "q": "Trong chủ nghĩa duy vật lịch sử, phạm trù \"cơ sở hạ tầng\" được dùng để chỉ nội dung nào sau đây của một xã hội?", "o": ["Toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế xã hội.", "Toàn bộ hệ thống đường giao thông, cầu cống, điện nước và bến cảng.", "Toàn bộ hệ thống máy móc, nhà xưởng và công cụ sản xuất vật chất.", "Toàn bộ điều kiện tự nhiên, đất đai, khí hậu và tài nguyên khoáng sản."], "a": 0}, {"id": 10, "lo": "L.O.1.1", "part": 0, "q": "Trong cấu trúc của kiến trúc thượng tầng ở xã hội có đối kháng giai cấp, bộ phận nào có quyền lực mạnh nhất và tác động trực tiếp nhất đến cơ sở hạ tầng?", "o": ["Các tổ chức tôn giáo và giáo hội truyền thống.", "Nhà nước với bộ máy quyền lực chính trị đặc biệt.", "Các học thuyết triết học và chuẩn mực đạo đức.", "Các hội nghề nghiệp và thiết chế văn hóa nghệ thuật."], "a": 1}, {"id": 11, "lo": "L.O.1.1", "part": 0, "q": "Cấu trúc cơ bản của mỗi hình thái kinh tế - xã hội trong lịch sử bao gồm sự thống nhất của ba yếu tố nào?", "o": ["Giai cấp thống trị, giai cấp bị trị và tầng lớp trung gian.", "Điều kiện tự nhiên, mật độ dân số và phương thức sản xuất.", "Lực lượng sản xuất, quan hệ sản xuất và kiến trúc thượng tầng.", "Tâm lý xã hội, hệ tư tưởng và các hình thái ý thức xã hội."], "a": 2}, {"id": 12, "lo": "L.O.2.1", "part": 0, "q": "Thực chất của con đường quá độ lên chủ nghĩa xã hội bỏ qua chế độ tư bản chủ nghĩa ở Việt Nam hiện nay là gì?", "o": ["Xóa bỏ ngay lập tức mọi thành phần kinh tế tư nhân và thị trường.", "Phủ định hoàn toàn mọi thành tựu khoa học và công nghệ của nhân loại.", "Tiến thẳng lên chủ nghĩa cộng sản mà không cần phát triển công nghiệp hóa.", "Bỏ qua xác lập vị trí thống trị của quan hệ sản xuất tư bản chủ nghĩa."], "a": 3}, {"id": 13, "lo": "L.O.1.1", "part": 1, "q": "Theo quan điểm của chủ nghĩa Mác - Lênin, nguyên nhân trực tiếp dẫn đến sự phân chia xã hội thành các giai cấp đối kháng là gì?", "o": ["Sự xuất hiện chế độ chiếm hữu tư nhân về tư liệu sản xuất.", "Sự khác biệt tự nhiên về thể chất và trí tuệ giữa các cá nhân.", "Sự phát triển của các hình thức tín ngưỡng và tôn giáo nguyên thủy.", "Sự phân chia khu vực địa lý và điều kiện khí hậu giữa các vùng."], "a": 0}, {"id": 14, "lo": "L.O.1.1", "part": 1, "q": "Theo định nghĩa về giai cấp của V.I. Lênin, sự khác biệt cơ bản nhất quyết định địa vị của các giai cấp trong hệ thống sản xuất xã hội là gì?", "o": ["Khác nhau về trình độ học vấn và năng lực quản lý hành chính.", "Khác nhau về quan hệ của họ đối với những tư liệu sản xuất.", "Khác nhau về nguồn gốc huyết thống và truyền thống gia đình.", "Khác nhau về mức thu nhập và phương thức tiêu dùng hằng ngày."], "a": 1}, {"id": 15, "lo": "L.O.1.1", "part": 1, "q": "Trong kết cấu xã hội - giai cấp của hình thái kinh tế - xã hội phong kiến, hai giai cấp cơ bản đối kháng nhau là giai cấp nào?", "o": ["Giai cấp chủ nô và giai cấp nô lệ.", "Giai cấp tư sản và giai cấp vô sản.", "Giai cấp địa chủ và giai cấp nông dân.", "Tầng lớp trí thức và tầng lớp tiểu thương."], "a": 2}, {"id": 16, "lo": "L.O.1.1", "part": 1, "q": "Tính tất yếu của đấu tranh giai cấp trong xã hội có giai cấp đối kháng bắt nguồn trực tiếp từ nguyên nhân nào?", "o": ["Sự khác biệt về phong tục tập quán và ngôn ngữ giao tiếp.", "Sự tranh giành quyền lực cá nhân giữa các thủ lĩnh quân sự.", "Sự bất đồng quan điểm trong lĩnh vực tôn giáo và nghệ thuật.", "Sự đối lập về lợi ích kinh tế căn bản không thể điều hòa."], "a": 3}, {"id": 17, "lo": "L.O.1.1", "part": 1, "q": "Trong sự vận động và phát triển của xã hội có đối kháng giai cấp, đấu tranh giai cấp giữ vai trò như thế nào?", "o": ["Là một trong những động lực trực tiếp, quan trọng thúc đẩy xã hội.", "Là nguyên nhân duy nhất quyết định sự biến đổi của công cụ lao động.", "Là yếu tố chủ quan hoàn toàn tách rời khỏi điều kiện kinh tế xã hội.", "Là phương thức duy nhất để nâng cao trình độ khoa học kỹ thuật mới."], "a": 0}, {"id": 18, "lo": "L.O.1.1", "part": 1, "q": "Hình thức cộng đồng người nào trong lịch sử đánh dấu bước chuyển từ liên kết dựa trên huyết thống sang liên kết dựa trên lãnh thổ và kinh tế?", "o": ["Thị tộc nguyên thủy.", "Bộ tộc lịch sử.", "Bộ lạc nguyên thủy.", "Bầy người nguyên thủy."], "a": 1}, {"id": 19, "lo": "L.O.2.1", "part": 1, "q": "Khác với các nước châu Âu, sự hình thành dân tộc ở Việt Nam gắn liền trực tiếp với nhu cầu lịch sử đặc thù nào?", "o": ["Sự mở rộng thị trường tự do và cuộc cách mạng công nghiệp.", "Sự phát triển rực rỡ của phương thức sản xuất tư bản chủ nghĩa.", "Yêu cầu trị thủy làm thủy lợi và đấu tranh chống giặc ngoại xâm.", "Quá trình xâm chiếm thuộc địa và phân chia thị trường thế giới."], "a": 2}, {"id": 20, "lo": "L.O.1.1", "part": 2, "q": "Theo quan điểm của Ph. Ăngghen, nguyên nhân trực tiếp dẫn đến sự ra đời của nhà nước trong lịch sử loài người là gì?", "o": ["Nhu cầu tổ chức phân công lao động chung trong cộng đồng thị tộc.", "Sự xuất hiện của chữ viết và hệ thống luật pháp thành văn cổ đại.", "Yêu cầu mở rộng giao thương kinh tế giữa các bộ lạc lân cận nhau.", "Mâu thuẫn giai cấp trong xã hội phát triển gay gắt không thể điều hòa."], "a": 3}, {"id": 21, "lo": "L.O.1.1", "part": 2, "q": "Về bản chất giai cấp, chủ nghĩa Mác - Lênin khẳng định nhà nước trong xã hội có đối kháng giai cấp là gì?", "o": ["Tổ chức chính trị của giai cấp thống trị về mặt kinh tế.", "Cơ quan trung lập đứng trên mọi giai cấp để điều hòa lợi ích.", "Thiết chế tự quản đại diện bình đẳng cho toàn thể nhân dân.", "Lực lượng siêu nhiên được ủy quyền để thực thi công lý vĩnh cửu."], "a": 0}, {"id": 22, "lo": "L.O.1.1", "part": 2, "q": "Đặc trưng nào sau đây giúp phân biệt rõ ràng nhất sự quản lý của nhà nước với tổ chức thị tộc trong xã hội nguyên thủy?", "o": ["Duy trì trật tự cộng đồng hoàn toàn bằng uy tín đạo đức cá nhân.", "Phân chia và quản lý dân cư theo đơn vị hành chính lãnh thổ.", "Tập hợp mọi thành viên dựa trên quan hệ huyết thống cùng tổ tiên.", "Thực hiện chế độ công hữu tuyệt đối về mọi tư liệu sản xuất."], "a": 1}, {"id": 23, "lo": "L.O.1.1", "part": 2, "q": "Trong các chức năng của nhà nước, chức năng nào giữ vai trò quyết định bản chất và chi phối các chức năng còn lại?", "o": ["Chức năng tổ chức xây dựng các công trình công cộng xã hội.", "Chức năng mở rộng quan hệ giao lưu văn hóa với nước ngoài.", "Chức năng thống trị chính trị của giai cấp nắm quyền lực.", "Chức năng bảo vệ môi trường sinh thái và tài nguyên thiên nhiên."], "a": 2}, {"id": 24, "lo": "L.O.1.1", "part": 2, "q": "Theo học thuyết hình thái kinh tế - xã hội, nguồn gốc sâu xa dẫn đến sự bùng nổ của mọi cuộc cách mạng xã hội là gì?", "o": ["Sự thay đổi điều kiện khí hậu và môi trường sống tự nhiên.", "Sự truyền bá các tư tưởng tôn giáo mới vào đời sống tinh thần.", "Sự bất đồng giữa các phe nhóm chính trị trong bộ máy cầm quyền.", "Mâu thuẫn giữa lực lượng sản xuất tiến bộ và quan hệ sản xuất cũ."], "a": 3}, {"id": 25, "lo": "L.O.1.1", "part": 2, "q": "Theo quan điểm của chủ nghĩa Mác - Lênin, vấn đề cơ bản và trung tâm của mọi cuộc cách mạng xã hội là vấn đề gì?", "o": ["Vấn đề giành và giữ chính quyền nhà nước.", "Vấn đề cải cách hệ thống giáo dục quốc dân.", "Vấn đề thay đổi phong tục tập quán truyền thống.", "Vấn đề điều chỉnh chính sách thuế khóa hằng năm."], "a": 0}, {"id": 26, "lo": "L.O.1.1", "part": 2, "q": "Điểm khác biệt căn bản nhất giữa cách mạng xã hội với cải cách xã hội nằm ở nội dung nào sau đây?", "o": ["Cách mạng xã hội chỉ diễn ra trong lĩnh vực văn hóa nghệ thuật.", "Cách mạng xã hội làm thay đổi căn bản về chất toàn bộ xã hội.", "Cách mạng xã hội duy trì nguyên vẹn bộ máy nhà nước của giai cấp cũ.", "Cách mạng xã hội chỉ thực hiện những điều chỉnh nhỏ trong từng ngành."], "a": 1}, {"id": 27, "lo": "L.O.1.1", "part": 3, "q": "Trong ba yếu tố cơ bản cấu thành tồn tại xã hội, yếu tố nào giữ vai trò cơ bản nhất và quyết định nhất?", "o": ["Điều kiện tự nhiên và tài nguyên khoáng sản.", "Hoàn cảnh địa lý và môi trường sinh thái.", "Phương thức sản xuất vật chất của xã hội.", "Quy mô dân số và mật độ phân bố dân cư."], "a": 2}, {"id": 28, "lo": "L.O.1.1", "part": 3, "q": "Bộ phận nào của ý thức xã hội hình thành một cách trực tiếp, tự phát từ sinh hoạt hằng ngày và chỉ phản ánh bề mặt đời sống?", "o": ["Hệ tư tưởng chính trị của giai cấp cầm quyền.", "Hệ thống lý luận triết học và khoa học tự nhiên.", "Các học thuyết pháp quyền và hiến pháp quốc gia.", "Tâm lý xã hội với tình cảm, thói quen, tập quán."], "a": 3}, {"id": 29, "lo": "L.O.1.1", "part": 3, "q": "Trong các hình thái ý thức xã hội hiện nay, hình thái nào giữ vai trò chủ đạo và chi phối mạnh mẽ nhất các hình thái ý thức khác?", "o": ["Ý thức chính trị.", "Ý thức thẩm mỹ.", "Ý thức tôn giáo.", "Ý thức đạo đức."], "a": 0}, {"id": 30, "lo": "L.O.1.1", "part": 3, "q": "Hình thái ý thức xã hội nào phản ánh một cách hư ảo vào đầu óc con người những lực lượng bên ngoài chi phối đời sống của họ?", "o": ["Ý thức khoa học.", "Ý thức tôn giáo.", "Ý thức pháp quyền.", "Ý thức triết học."], "a": 1}, {"id": 31, "lo": "L.O.1.1", "part": 3, "q": "Một trong những nguyên nhân chủ yếu làm cho ý thức xã hội thường lạc hậu hơn so với tồn tại xã hội là gì?", "o": ["Ý thức xã hội luôn biến đổi nhanh hơn sự phát triển của sản xuất.", "Tồn tại xã hội hoàn toàn đứng yên trong suốt nhiều thế kỷ lịch sử.", "Sức mạnh bảo thủ của thói quen, tập quán và truyền thống lâu đời.", "Ý thức xã hội không chịu bất kỳ sự tác động nào của lợi ích giai cấp."], "a": 2}, {"id": 32, "lo": "L.O.2.1", "part": 3, "q": "Khả năng \"vượt trước tồn tại xã hội\" của ý thức xã hội khoa học có ý nghĩa thực tiễn gì đối với hoạt động của con người?", "o": ["Giúp con người xóa bỏ hoàn toàn các quy luật khách quan của tự nhiên.", "Giúp ý thức tự sản sinh ra của cải vật chất mà không cần lao động.", "Giúp con người thay đổi lịch sử chỉ bằng ý muốn chủ quan duy ý chí.", "Giúp dự báo xu hướng tương lai và định hướng hoạt động thực tiễn."], "a": 3}, {"id": 33, "lo": "L.O.1.1", "part": 3, "q": "Hiện tượng nước Đức cuối thế kỷ XVIII kinh tế lạc hậu hơn Anh nhưng triết học cổ điển Đức lại phát triển rực rỡ phản ánh đặc điểm nào của ý thức xã hội?", "o": ["Tính kế thừa trong sự phát triển của ý thức xã hội.", "Tính lạc hậu tuyệt đối của ý thức trước kinh tế.", "Tính lệ thuộc máy móc của tư tưởng vào sản xuất.", "Tính phi giai cấp của các học thuyết triết học."], "a": 0}, {"id": 34, "lo": "L.O.1.1", "part": 3, "q": "Ở các nước Tây Âu thời kỳ Trung cổ, hình thái ý thức xã hội nào giữ vai trò thống trị và chi phối mọi lĩnh vực tinh thần khác?", "o": ["Ý thức khoa học thực nghiệm.", "Ý thức tôn giáo và thần học.", "Ý thức thẩm mỹ và nghệ thuật.", "Ý thức pháp quyền dân chủ."], "a": 1}, {"id": 35, "lo": "L.O.1.1", "part": 4, "q": "Khi xem xét con người với tư cách là một thực thể sinh học - xã hội, chủ nghĩa Mác - Lênin khẳng định phương diện nào giữ vai trò quyết định bản chất người?", "o": ["Phương diện di truyền sinh học bẩm sinh.", "Phương diện bản năng sinh tồn tự nhiên.", "Phương diện xã hội thông qua lao động.", "Phương diện cấu tạo giải phẫu cơ thể."], "a": 2}, {"id": 36, "lo": "L.O.1.1", "part": 4, "q": "Theo C. Mác và Ph. Ăngghen, sự khác biệt căn bản nhất giữa con người với con vật bắt đầu từ thời điểm nào?", "o": ["Khi con người biết sống thành bầy đàn và chia sẻ thức ăn.", "Khi con người biết sử dụng hang động để trú ẩn qua mùa đông.", "Khi con người có cảm xúc vui buồn trước biến đổi của thời tiết.", "Khi con người bắt đầu sản xuất ra những tư liệu sinh hoạt."], "a": 3}, {"id": 37, "lo": "L.O.1.1", "part": 4, "q": "Theo quan điểm của chủ nghĩa duy vật lịch sử, mối quan hệ giữa con người với lịch sử xã hội được thể hiện như thế nào?", "o": ["Con người vừa là chủ thể của lịch sử, vừa là sản phẩm của lịch sử.", "Con người chỉ là sản phẩm thụ động hoàn toàn của hoàn cảnh tự nhiên.", "Con người sáng tạo ra lịch sử một cách tùy tiện theo ý muốn cá nhân.", "Con người đứng bên ngoài lịch sử và không chịu sự chi phối của xã hội."], "a": 0}, {"id": 38, "lo": "L.O.1.1", "part": 4, "q": "Trong tác phẩm \"Luận cương về Phơ-bách\", C. Mác đã khẳng định bản chất con người trong tính hiện thực của nó là gì?", "o": ["Là tổng cộng cơ học của các yếu tố sinh học.", "Là tổng hòa của những mối quan hệ xã hội.", "Là sản phẩm thuần túy của ý niệm tuyệt đối.", "Là thực thể cô lập tách rời khỏi cộng đồng."], "a": 1}, {"id": 39, "lo": "L.O.1.1", "part": 4, "q": "Hạn chế lớn nhất của các nhà triết học duy vật trước C. Mác (như L. Phơ-bách) khi nghiên cứu về con người là gì?", "o": ["Phủ nhận hoàn toàn sự tồn tại của cơ thể vật chất con người.", "Tuyệt đối hóa vai trò của đấu tranh giai cấp trong lịch sử.", "Xem xét con người một cách trừu tượng, phi lịch sử, bất biến.", "Đồng nhất con người với các lực lượng siêu nhiên thần bí."], "a": 2}, {"id": 40, "lo": "L.O.3.1", "part": 4, "q": "Từ quan niệm của triết học Mác - Lênin về bản chất con người, giải pháp căn bản nhất để giải phóng và phát triển con người toàn diện là gì?", "o": ["Chỉ tập trung rèn luyện thể lực và cải thiện yếu tố di truyền.", "Tách cá nhân khỏi xã hội để tự tu dưỡng đạo đức nội tâm.", "Tuyệt đối hóa giáo dục lý thuyết mà bỏ qua điều kiện vật chất.", "Cải tạo và xây dựng hệ thống các quan hệ xã hội tiến bộ."], "a": 3}]};
-const QS=D.qs, BY=Object.fromEntries(QS.map(q=>[q.id,q])), L='ABCD';
-const KEY='sp1031-c3';
-const fresh=()=>({st:{},step:0,exam:'',shuffle:true,mode:'dark',hist:[]});
-let S=fresh();
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const order=()=>S.shuffle?mix([0,1,2,3]):[0,1,2,3];
+const BASE = {
+  id: 'base',
+  name: 'Chương 3: Chủ nghĩa duy vật lịch sử',
+  parts: [
+    { code: '3.1', name: 'Học thuyết hình thái kinh tế - xã hội' },
+    { code: '3.2', name: 'Giai cấp và dân tộc' },
+    { code: '3.3', name: 'Nhà nước và cách mạng xã hội' },
+    { code: '3.4', name: 'Ý thức xã hội' },
+    { code: '3.5', name: 'Triết học về con người' }
+  ],
+  qs: [
+    { id: 1, part: 0, q: 'Tiền đề trực tiếp tạo ra tư liệu sinh hoạt nhằm duy trì sự tồn tại và phát triển của xã hội loài người là hoạt động nào?', o: ['Hoạt động sản xuất ra của cải vật chất của con người.', 'Hoạt động nghiên cứu khoa học và sáng tạo nghệ thuật.', 'Hoạt động đấu tranh chính trị và cải cách pháp luật.', 'Hoạt động giao lưu văn hóa và truyền bá tôn giáo.'], a: 0 },
+    { id: 2, part: 0, q: 'Theo quan điểm của chủ nghĩa duy vật lịch sử, phương thức sản xuất là sự thống nhất biện chứng giữa hai yếu tố nào?', o: ['Cơ sở hạ tầng kinh tế và kiến trúc thượng tầng.', 'Lực lượng sản xuất và quan hệ sản xuất tương ứng.', 'Tồn tại xã hội vật chất và ý thức xã hội.', 'Đối tượng lao động tự nhiên và công cụ lao động.'], a: 1 },
+    { id: 3, part: 0, q: 'Trong cấu trúc của lực lượng sản xuất, nhân tố nào giữ vai trò hàng đầu và quyết định nhất đối với toàn bộ quá trình sản xuất?', o: ['Hệ thống đối tượng lao động có sẵn trong tự nhiên.', 'Hệ thống phương tiện vận tải và kho bãi lưu trữ.', 'Người lao động với tri thức, kỹ năng và thể lực.', 'Tài nguyên khoáng sản và điều kiện địa lý thuận lợi.'], a: 2 },
+    { id: 4, part: 0, q: 'Yếu tố nào trong lực lượng sản xuất được xem là động nhất, cách mạng nhất và là thước đo trình độ chinh phục tự nhiên của con người?', o: ['Trình độ phân công lao động trong từng công xưởng.', 'Các nguồn nguyên liệu thô khai thác từ tự nhiên.', 'Hệ thống đường giao thông và mạng lưới điện lực.', 'Hệ thống công cụ lao động do con người chế tạo.'], a: 3 },
+    { id: 5, part: 0, q: 'Trong điều kiện cuộc Cách mạng công nghiệp hiện đại ngày nay, yếu tố nào đã chuyển hóa và trở thành lực lượng sản xuất trực tiếp?', o: ['Khoa học và công nghệ hiện đại.', 'Hệ thống pháp luật và nhà nước.', 'Các định chế tôn giáo và đạo đức.', 'Nghệ thuật truyền thống và văn học.'], a: 0 },
+    { id: 6, part: 0, q: 'Trong ba mặt cấu thành quan hệ sản xuất, mặt nào giữ vai trò xuất phát, cơ bản và quyết định hai mặt còn lại?', o: ['Quan hệ về tổ chức và quản lý quá trình sản xuất.', 'Quan hệ về sở hữu đối với những tư liệu sản xuất.', 'Quan hệ về phân phối sản phẩm lao động làm ra.', 'Quan hệ về trao đổi hàng hóa trên thị trường chung.'], a: 1 },
+    { id: 7, part: 0, q: 'Quy luật xã hội nào giữ vai trò là quy luật cơ bản nhất chi phối toàn bộ sự vận động và phát triển của lịch sử xã hội loài người?', o: ['Quy luật đấu tranh giai cấp trong các xã hội có đối kháng.', 'Quy luật tồn tại xã hội quyết định toàn bộ ý thức xã hội.', 'Quy luật quan hệ sản xuất phù hợp trình độ lực lượng sản xuất.', 'Quy luật cơ sở hạ tầng quyết định toàn bộ kiến trúc thượng tầng.'], a: 2 },
+    { id: 8, part: 0, q: 'Theo quy luật quan hệ sản xuất phù hợp với trình độ phát triển của lực lượng sản xuất, quan hệ sản xuất sẽ kìm hãm lực lượng sản xuất khi nào?', o: ['Khi quan hệ sản xuất được xây dựng dựa trên chế độ công hữu.', 'Khi quan hệ sản xuất thích ứng kịp thời với công cụ lao động.', 'Khi quan hệ sản xuất thúc đẩy phân công lao động chuyên môn hóa.', 'Khi quan hệ sản xuất lạc hậu hơn hoặc vượt trước giả tạo trình độ.'], a: 3 },
+    { id: 9, part: 0, q: 'Trong chủ nghĩa duy vật lịch sử, phạm trù "cơ sở hạ tầng" được dùng để chỉ nội dung nào sau đây của một xã hội?', o: ['Toàn bộ những quan hệ sản xuất hợp thành cơ cấu kinh tế xã hội.', 'Toàn bộ hệ thống đường giao thông, cầu cống, điện nước và bến cảng.', 'Toàn bộ hệ thống máy móc, nhà xưởng và công cụ sản xuất vật chất.', 'Toàn bộ điều kiện tự nhiên, đất đai, khí hậu và tài nguyên khoáng sản.'], a: 0 },
+    { id: 10, part: 0, q: 'Trong cấu trúc của kiến trúc thượng tầng ở xã hội có đối kháng giai cấp, bộ phận nào có quyền lực mạnh nhất và tác động trực tiếp nhất đến cơ sở hạ tầng?', o: ['Các tổ chức tôn giáo và giáo hội truyền thống.', 'Nhà nước với bộ máy quyền lực chính trị đặc biệt.', 'Các học thuyết triết học và chuẩn mực đạo đức.', 'Các hội nghề nghiệp và thiết chế văn hóa nghệ thuật.'], a: 1 },
+    { id: 11, part: 0, q: 'Cấu trúc cơ bản của mỗi hình thái kinh tế - xã hội trong lịch sử bao gồm sự thống nhất của ba yếu tố nào?', o: ['Giai cấp thống trị, giai cấp bị trị và tầng lớp trung gian.', 'Điều kiện tự nhiên, mật độ dân số và phương thức sản xuất.', 'Lực lượng sản xuất, quan hệ sản xuất và kiến trúc thượng tầng.', 'Tâm lý xã hội, hệ tư tưởng và các hình thái ý thức xã hội.'], a: 2 },
+    { id: 12, part: 0, q: 'Thực chất của con đường quá độ lên chủ nghĩa xã hội bỏ qua chế độ tư bản chủ nghĩa ở Việt Nam hiện nay là gì?', o: ['Xóa bỏ ngay lập tức mọi thành phần kinh tế tư nhân và thị trường.', 'Phủ định hoàn toàn mọi thành tựu khoa học và công nghệ của nhân loại.', 'Tiến thẳng lên chủ nghĩa cộng sản mà không cần phát triển công nghiệp hóa.', 'Bỏ qua xác lập vị trí thống trị của quan hệ sản xuất tư bản chủ nghĩa.'], a: 3 },
+    { id: 13, part: 1, q: 'Theo quan điểm của chủ nghĩa Mác - Lênin, nguyên nhân trực tiếp dẫn đến sự phân chia xã hội thành các giai cấp đối kháng là gì?', o: ['Sự xuất hiện chế độ chiếm hữu tư nhân về tư liệu sản xuất.', 'Sự khác biệt tự nhiên về thể chất và trí tuệ giữa các cá nhân.', 'Sự phát triển của các hình thức tín ngưỡng và tôn giáo nguyên thủy.', 'Sự phân chia khu vực địa lý và điều kiện khí hậu giữa các vùng.'], a: 0 },
+    { id: 14, part: 1, q: 'Theo định nghĩa về giai cấp của V.I. Lênin, sự khác biệt cơ bản nhất quyết định địa vị của các giai cấp trong hệ thống sản xuất xã hội là gì?', o: ['Khác nhau về trình độ học vấn và năng lực quản lý hành chính.', 'Khác nhau về quan hệ của họ đối với những tư liệu sản xuất.', 'Khác nhau về nguồn gốc huyết thống và truyền thống gia đình.', 'Khác nhau về mức thu nhập và phương thức tiêu dùng hằng ngày.'], a: 1 },
+    { id: 15, part: 1, q: 'Trong kết cấu xã hội - giai cấp của hình thái kinh tế - xã hội phong kiến, hai giai cấp cơ bản đối kháng nhau là giai cấp nào?', o: ['Giai cấp chủ nô và giai cấp nô lệ.', 'Giai cấp tư sản và giai cấp vô sản.', 'Giai cấp địa chủ và giai cấp nông dân.', 'Tầng lớp trí thức và tầng lớp tiểu thương.'], a: 2 },
+    { id: 16, part: 1, q: 'Tính tất yếu của đấu tranh giai cấp trong xã hội có giai cấp đối kháng bắt nguồn trực tiếp từ nguyên nhân nào?', o: ['Sự khác biệt về phong tục tập quán và ngôn ngữ giao tiếp.', 'Sự tranh giành quyền lực cá nhân giữa các thủ lĩnh quân sự.', 'Sự bất đồng quan điểm trong lĩnh vực tôn giáo và nghệ thuật.', 'Sự đối lập về lợi ích kinh tế căn bản không thể điều hòa.'], a: 3 },
+    { id: 17, part: 1, q: 'Trong sự vận động và phát triển của xã hội có đối kháng giai cấp, đấu tranh giai cấp giữ vai trò như thế nào?', o: ['Là một trong những động lực trực tiếp, quan trọng thúc đẩy xã hội.', 'Là nguyên nhân duy nhất quyết định sự biến đổi của công cụ lao động.', 'Là yếu tố chủ quan hoàn toàn tách rời khỏi điều kiện kinh tế xã hội.', 'Là phương thức duy nhất để nâng cao trình độ khoa học kỹ thuật mới.'], a: 0 },
+    { id: 18, part: 1, q: 'Hình thức cộng đồng người nào trong lịch sử đánh dấu bước chuyển từ liên kết dựa trên huyết thống sang liên kết dựa trên lãnh thổ và kinh tế?', o: ['Thị tộc nguyên thủy.', 'Bộ tộc lịch sử.', 'Bộ lạc nguyên thủy.', 'Bầy người nguyên thủy.'], a: 1 },
+    { id: 19, part: 1, q: 'Khác với các nước châu Âu, sự hình thành dân tộc ở Việt Nam gắn liền trực tiếp với nhu cầu lịch sử đặc thù nào?', o: ['Sự mở rộng thị trường tự do và cuộc cách mạng công nghiệp.', 'Sự phát triển rực rỡ của phương thức sản xuất tư bản chủ nghĩa.', 'Yêu cầu trị thủy làm thủy lợi và đấu tranh chống giặc ngoại xâm.', 'Quá trình xâm chiếm thuộc địa và phân chia thị trường thế giới.'], a: 2 },
+    { id: 20, part: 2, q: 'Theo quan điểm của Ph. Ăngghen, nguyên nhân trực tiếp dẫn đến sự ra đời của nhà nước trong lịch sử loài người là gì?', o: ['Nhu cầu tổ chức phân công lao động chung trong cộng đồng thị tộc.', 'Sự xuất hiện của chữ viết và hệ thống luật pháp thành văn cổ đại.', 'Yêu cầu mở rộng giao thương kinh tế giữa các bộ lạc lân cận nhau.', 'Mâu thuẫn giai cấp trong xã hội phát triển gay gắt không thể điều hòa.'], a: 3 },
+    { id: 21, part: 2, q: 'Về bản chất giai cấp, chủ nghĩa Mác - Lênin khẳng định nhà nước trong xã hội có đối kháng giai cấp là gì?', o: ['Tổ chức chính trị của giai cấp thống trị về mặt kinh tế.', 'Cơ quan trung lập đứng trên mọi giai cấp để điều hòa lợi ích.', 'Thiết chế tự quản đại diện bình đẳng cho toàn thể nhân dân.', 'Lực lượng siêu nhiên được ủy quyền để thực thi công lý vĩnh cửu.'], a: 0 },
+    { id: 22, part: 2, q: 'Đặc trưng nào sau đây giúp phân biệt rõ ràng nhất sự quản lý của nhà nước với tổ chức thị tộc trong xã hội nguyên thủy?', o: ['Duy trì trật tự cộng đồng hoàn toàn bằng uy tín đạo đức cá nhân.', 'Phân chia và quản lý dân cư theo đơn vị hành chính lãnh thổ.', 'Tập hợp mọi thành viên dựa trên quan hệ huyết thống cùng tổ tiên.', 'Thực hiện chế độ công hữu tuyệt đối về mọi tư liệu sản xuất.'], a: 1 },
+    { id: 23, part: 2, q: 'Trong các chức năng của nhà nước, chức năng nào giữ vai trò quyết định bản chất và chi phối các chức năng còn lại?', o: ['Chức năng tổ chức xây dựng các công trình công cộng xã hội.', 'Chức năng mở rộng quan hệ giao lưu văn hóa với nước ngoài.', 'Chức năng thống trị chính trị của giai cấp nắm quyền lực.', 'Chức năng bảo vệ môi trường sinh thái và tài nguyên thiên nhiên.'], a: 2 },
+    { id: 24, part: 2, q: 'Theo học thuyết hình thái kinh tế - xã hội, nguồn gốc sâu xa dẫn đến sự bùng nổ của mọi cuộc cách mạng xã hội là gì?', o: ['Sự thay đổi điều kiện khí hậu và môi trường sống tự nhiên.', 'Sự truyền bá các tư tưởng tôn giáo mới vào đời sống tinh thần.', 'Sự bất đồng giữa các phe nhóm chính trị trong bộ máy cầm quyền.', 'Mâu thuẫn giữa lực lượng sản xuất tiến bộ và quan hệ sản xuất cũ.'], a: 3 },
+    { id: 25, part: 2, q: 'Theo quan điểm của chủ nghĩa Mác - Lênin, vấn đề cơ bản và trung tâm của mọi cuộc cách mạng xã hội là vấn đề gì?', o: ['Vấn đề giành và giữ chính quyền nhà nước.', 'Vấn đề cải cách hệ thống giáo dục quốc dân.', 'Vấn đề thay đổi phong tục tập quán truyền thống.', 'Vấn đề điều chỉnh chính sách thuế khóa hằng năm.'], a: 0 },
+    { id: 26, part: 2, q: 'Điểm khác biệt căn bản nhất giữa cách mạng xã hội với cải cách xã hội nằm ở nội dung nào sau đây?', o: ['Cách mạng xã hội chỉ diễn ra trong lĩnh vực văn hóa nghệ thuật.', 'Cách mạng xã hội làm thay đổi căn bản về chất toàn bộ xã hội.', 'Cách mạng xã hội duy trì nguyên vẹn bộ máy nhà nước của giai cấp cũ.', 'Cách mạng xã hội chỉ thực hiện những điều chỉnh nhỏ trong từng ngành.'], a: 1 },
+    { id: 27, part: 3, q: 'Trong ba yếu tố cơ bản cấu thành tồn tại xã hội, yếu tố nào giữ vai trò cơ bản nhất và quyết định nhất?', o: ['Điều kiện tự nhiên và tài nguyên khoáng sản.', 'Hoàn cảnh địa lý và môi trường sinh thái.', 'Phương thức sản xuất vật chất của xã hội.', 'Quy mô dân số và mật độ phân bố dân cư.'], a: 2 },
+    { id: 28, part: 3, q: 'Bộ phận nào của ý thức xã hội hình thành một cách trực tiếp, tự phát từ sinh hoạt hằng ngày và chỉ phản ánh bề mặt đời sống?', o: ['Hệ tư tưởng chính trị của giai cấp cầm quyền.', 'Hệ thống lý luận triết học và khoa học tự nhiên.', 'Các học thuyết pháp quyền và hiến pháp quốc gia.', 'Tâm lý xã hội với tình cảm, thói quen, tập quán.'], a: 3 },
+    { id: 29, part: 3, q: 'Trong các hình thái ý thức xã hội hiện nay, hình thái nào giữ vai trò chủ đạo và chi phối mạnh mẽ nhất các hình thái ý thức khác?', o: ['Ý thức chính trị.', 'Ý thức thẩm mỹ.', 'Ý thức tôn giáo.', 'Ý thức đạo đức.'], a: 0 },
+    { id: 30, part: 3, q: 'Hình thái ý thức xã hội nào phản ánh một cách hư ảo vào đầu óc con người những lực lượng bên ngoài chi phối đời sống của họ?', o: ['Ý thức khoa học.', 'Ý thức tôn giáo.', 'Ý thức pháp quyền.', 'Ý thức triết học.'], a: 1 },
+    { id: 31, part: 3, q: 'Một trong những nguyên nhân chủ yếu làm cho ý thức xã hội thường lạc hậu hơn so với tồn tại xã hội là gì?', o: ['Ý thức xã hội luôn biến đổi nhanh hơn sự phát triển của sản xuất.', 'Tồn tại xã hội hoàn toàn đứng yên trong suốt nhiều thế kỷ lịch sử.', 'Sức mạnh bảo thủ của thói quen, tập quán và truyền thống lâu đời.', 'Ý thức xã hội không chịu bất kỳ sự tác động nào của lợi ích giai cấp.'], a: 2 },
+    { id: 32, part: 3, q: 'Khả năng "vượt trước tồn tại xã hội" của ý thức xã hội khoa học có ý nghĩa thực tiễn gì đối với hoạt động của con người?', o: ['Giúp con người xóa bỏ hoàn toàn các quy luật khách quan của tự nhiên.', 'Giúp ý thức tự sản sinh ra của cải vật chất mà không cần lao động.', 'Giúp con người thay đổi lịch sử chỉ bằng ý muốn chủ quan duy ý chí.', 'Giúp dự báo xu hướng tương lai và định hướng hoạt động thực tiễn.'], a: 3 },
+    { id: 33, part: 3, q: 'Hiện tượng nước Đức cuối thế kỷ XVIII kinh tế lạc hậu hơn Anh nhưng triết học cổ điển Đức lại phát triển rực rỡ phản ánh đặc điểm nào của ý thức xã hội?', o: ['Tính kế thừa trong sự phát triển của ý thức xã hội.', 'Tính lạc hậu tuyệt đối của ý thức trước kinh tế.', 'Tính lệ thuộc máy móc của tư tưởng vào sản xuất.', 'Tính phi giai cấp của các học thuyết triết học.'], a: 0 },
+    { id: 34, part: 3, q: 'Ở các nước Tây Âu thời kỳ Trung cổ, hình thái ý thức xã hội nào giữ vai trò thống trị và chi phối mọi lĩnh vực tinh thần khác?', o: ['Ý thức khoa học thực nghiệm.', 'Ý thức tôn giáo và thần học.', 'Ý thức thẩm mỹ và nghệ thuật.', 'Ý thức pháp quyền dân chủ.'], a: 1 },
+    { id: 35, part: 4, q: 'Khi xem xét con người với tư cách là một thực thể sinh học - xã hội, chủ nghĩa Mác - Lênin khẳng định phương diện nào giữ vai trò quyết định bản chất người?', o: ['Phương diện di truyền sinh học bẩm sinh.', 'Phương diện bản năng sinh tồn tự nhiên.', 'Phương diện xã hội thông qua lao động.', 'Phương diện cấu tạo giải phẫu cơ thể.'], a: 2 },
+    { id: 36, part: 4, q: 'Theo C. Mác và Ph. Ăngghen, sự khác biệt căn bản nhất giữa con người với con vật bắt đầu từ thời điểm nào?', o: ['Khi con người biết sống thành bầy đàn và chia sẻ thức ăn.', 'Khi con người biết sử dụng hang động để trú ẩn qua mùa đông.', 'Khi con người có cảm xúc vui buồn trước biến đổi của thời tiết.', 'Khi con người bắt đầu sản xuất ra những tư liệu sinh hoạt.'], a: 3 },
+    { id: 37, part: 4, q: 'Theo quan điểm của chủ nghĩa duy vật lịch sử, mối quan hệ giữa con người với lịch sử xã hội được thể hiện như thế nào?', o: ['Con người vừa là chủ thể của lịch sử, vừa là sản phẩm của lịch sử.', 'Con người chỉ là sản phẩm thụ động hoàn toàn của hoàn cảnh tự nhiên.', 'Con người sáng tạo ra lịch sử một cách tùy tiện theo ý muốn cá nhân.', 'Con người đứng bên ngoài lịch sử và không chịu sự chi phối của xã hội.'], a: 0 },
+    { id: 38, part: 4, q: 'Trong tác phẩm "Luận cương về Phơ-bách", C. Mác đã khẳng định bản chất con người trong tính hiện thực của nó là gì?', o: ['Là tổng cộng cơ học của các yếu tố sinh học.', 'Là tổng hòa của những mối quan hệ xã hội.', 'Là sản phẩm thuần túy của ý niệm tuyệt đối.', 'Là thực thể cô lập tách rời khỏi cộng đồng.'], a: 1 },
+    { id: 39, part: 4, q: 'Hạn chế lớn nhất của các nhà triết học duy vật trước C. Mác (như L. Phơ-bách) khi nghiên cứu về con người là gì?', o: ['Phủ nhận hoàn toàn sự tồn tại của cơ thể vật chất con người.', 'Tuyệt đối hóa vai trò của đấu tranh giai cấp trong lịch sử.', 'Xem xét con người một cách trừu tượng, phi lịch sử, bất biến.', 'Đồng nhất con người với các lực lượng siêu nhiên thần bí.'], a: 2 },
+    { id: 40, part: 4, q: 'Từ quan niệm của triết học Mác - Lênin về bản chất con người, giải pháp căn bản nhất để giải phóng và phát triển con người toàn diện là gì?', o: ['Chỉ tập trung rèn luyện thể lực và cải thiện yếu tố di truyền.', 'Tách cá nhân khỏi xã hội để tự tu dưỡng đạo đức nội tâm.', 'Tuyệt đối hóa giáo dục lý thuyết mà bỏ qua điều kiện vật chất.', 'Cải tạo và xây dựng hệ thống các quan hệ xã hội tiến bộ.'], a: 3 }
+  ]
+};
 
-let tab='cram', cur=null, arm=false, exam=null, last=0, partF=-1;
+const L = 'ABCD';
+const KEY = 'sp1031-c3';
+const STATE_KEY = 'sp1031-v2-state';
 
-/* ---------- lịch ôn ---------- */
-const st=id=>S.st[id];
-const mastered=id=>st(id)?.box>=2;
-const isDue=id=>{const s=st(id);return s&&!mastered(id)&&s.due<=S.step};
-function pick(){
-  const pool=QS.filter(q=>(partF<0||q.part===partF)&&!mastered(q.id));
-  if(!pool.length) return null;
-  const notLast=a=>a.length>1?a.filter(q=>q.id!==last):a;
-  const due=notLast(pool.filter(q=>isDue(q.id))).sort((a,b)=>st(a.id).due-st(b.id).due);
-  if(due.length&&due[0].id!==last) return due[0];
-  const nw=pool.filter(q=>!st(q.id));
-  if(nw.length) return nw[0];
-  return notLast(pool).sort((a,b)=>st(a.id).due-st(b.id).due)[0];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mix = a => {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.random() * (i + 1) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const getLS = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const putLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+/* ---------- Dữ liệu & Trạng thái ---------- */
+let sets = (getLS(KEY + ':sets') || []).filter(x => x && x.id && Array.isArray(x.qs));
+const defaultState = () => ({
+  mode: 'dark',
+  shuffleOpt: true,
+  examDate: '',
+  studyMode: 'all',      // 'all' | 'chapter' | 'part'
+  studyChapter: 'base',
+  studyPart: 0,
+  sessions: {},          // sessionKey -> { order: [qKey], idx: number, ans: { qKey: { pick, right, ord } } }
+  mistakes: {},          // qKey -> { pick: number|null, count: number, at: number }
+  hist: []               // [{ at, scope, ok, n }]
+});
+let S = Object.assign(defaultState(), getLS(STATE_KEY) || {});
+if (!S.sessions || typeof S.sessions !== 'object') S.sessions = {};
+if (!S.mistakes || typeof S.mistakes !== 'object') S.mistakes = {};
+if (!Array.isArray(S.hist)) S.hist = [];
+
+// Migrate theme/examDate from legacy key if first time on v2
+if (!getLS(STATE_KEY)) {
+  const old = getLS(KEY);
+  if (old) {
+    if (old.mode) S.mode = old.mode;
+    if (typeof old.shuffle === 'boolean') S.shuffleOpt = old.shuffle;
+    if (old.exam) S.examDate = old.exam;
+  }
+  putLS(STATE_KEY, S);
 }
-function record(id,result){ /* result: sure | unsure | wrong | skip */
-  S.step++;
-  const s=S.st[id]||(S.st[id]={box:0,due:0,bad:0,unsure:0,n:0});
-  s.n++; s.last=result;
-  if(result==='sure'){s.box++;s.due=S.step+12}
-  else if(result==='unsure'){s.unsure++;s.box=Math.min(s.box,1);s.due=S.step+7}
-  else {s.bad++;s.box=0;s.due=S.step+3}
+const save = () => putLS(STATE_KEY, S);
+
+const allChapters = () => [BASE, ...sets];
+const findChapter = id => allChapters().find(c => c.id === id) || BASE;
+const makeQKey = (cid, qid) => `${cid}:${qid}`;
+
+function allItems() {
+  const list = [];
+  for (const ch of allChapters()) {
+    for (const q of ch.qs) {
+      const partObj = ch.parts[q.part] || { code: '', name: 'Chung' };
+      list.push({
+        key: makeQKey(ch.id, q.id),
+        cid: ch.id,
+        cname: ch.name,
+        partIdx: q.part,
+        pcode: partObj.code || '',
+        pname: partObj.name || 'Chung',
+        id: q.id,
+        q: q.q,
+        o: q.o,
+        a: q.a
+      });
+    }
+  }
+  return list;
+}
+
+function itemMap() {
+  const m = new Map();
+  for (const it of allItems()) m.set(it.key, it);
+  return m;
+}
+
+function optOrder() {
+  return S.shuffleOpt ? mix([0, 1, 2, 3]) : [0, 1, 2, 3];
+}
+
+let tab = 'study';
+let exam = null;
+let examScope = 'all';
+let errFilter = 'all';
+let libScope = 'all';
+let libQuery = '';
+
+/* ---------- Quản lý phiên học (không lặp câu) ---------- */
+function ensureValidSelection() {
+  const ch = findChapter(S.studyChapter);
+  S.studyChapter = ch.id;
+  if (S.studyPart < 0 || S.studyPart >= ch.parts.length) S.studyPart = 0;
+}
+
+function currentScopeKey() {
+  ensureValidSelection();
+  if (S.studyMode === 'all') return 'all';
+  if (S.studyMode === 'chapter') return `chapter:${S.studyChapter}`;
+  return `part:${S.studyChapter}:${S.studyPart}`;
+}
+
+function currentPool() {
+  ensureValidSelection();
+  const items = allItems();
+  if (S.studyMode === 'all') return items;
+  if (S.studyMode === 'chapter') return items.filter(it => it.cid === S.studyChapter);
+  return items.filter(it => it.cid === S.studyChapter && it.partIdx === S.studyPart);
+}
+
+function currentScopeLabel() {
+  ensureValidSelection();
+  if (S.studyMode === 'all') return 'Tất cả câu hỏi (trộn ngẫu nhiên)';
+  const ch = findChapter(S.studyChapter);
+  if (S.studyMode === 'chapter') return ch.name;
+  const p = ch.parts[S.studyPart];
+  return `${ch.name} — ${p ? `${p.code} ${p.name}`.trim() : ''}`;
+}
+
+function createSession(pool, forceKeys = null) {
+  const keys = forceKeys ? forceKeys.slice() : pool.map(it => it.key);
+  const ordered = mix(keys);
+  return {
+    order: ordered,
+    idx: 0,
+    ans: {},
+    curOrd: optOrder(),
+    retryOnlyWrong: !!forceKeys
+  };
+}
+
+function getSession() {
+  const sk = currentScopeKey();
+  const pool = currentPool();
+  const validSet = new Set(pool.map(it => it.key));
+  let sess = S.sessions[sk];
+
+  // Validate session against current pool (e.g. if user added/removed chapters)
+  if (!sess || !Array.isArray(sess.order) || !sess.order.length) {
+    sess = createSession(pool);
+    S.sessions[sk] = sess;
+    save();
+  } else if (!sess.retryOnlyWrong) {
+    const cleanOrder = sess.order.filter(k => validSet.has(k));
+    const inSess = new Set(cleanOrder);
+    const missing = pool.map(it => it.key).filter(k => !inSess.has(k));
+    if (cleanOrder.length !== sess.order.length || missing.length) {
+      sess.order = [...cleanOrder, ...mix(missing)];
+      if (sess.idx > sess.order.length) sess.idx = sess.order.length;
+      save();
+    }
+  } else {
+    const cleanOrder = sess.order.filter(k => validSet.has(k));
+    if (!cleanOrder.length) {
+      sess = createSession(pool);
+      S.sessions[sk] = sess;
+      save();
+    } else if (cleanOrder.length !== sess.order.length) {
+      sess.order = cleanOrder;
+      if (sess.idx > sess.order.length) sess.idx = sess.order.length;
+      save();
+    }
+  }
+  if (!Array.isArray(sess.curOrd) || sess.curOrd.length !== 4) {
+    sess.curOrd = optOrder();
+  }
+  return sess;
+}
+
+function recordMistake(qKey, pick) {
+  const prev = S.mistakes[qKey];
+  S.mistakes[qKey] = {
+    pick,
+    count: (prev ? prev.count : 0) + 1,
+    at: Date.now()
+  };
+}
+
+function answerStudy(pos) {
+  const sess = getSession();
+  if (sess.idx >= sess.order.length) return;
+  const qKey = sess.order[sess.idx];
+  if (sess.ans[qKey]) return;
+
+  const it = itemMap().get(qKey);
+  if (!it) return;
+
+  const pickedIdx = sess.curOrd[pos];
+  const right = pickedIdx === it.a;
+  sess.ans[qKey] = { pick: pickedIdx, right, ord: sess.curOrd.slice() };
+  if (!right) recordMistake(qKey, pickedIdx);
   save();
+  render();
 }
 
-/* ---------- khung chung ---------- */
-const TABS=[['cram','Học'],['dash','Tổng quan'],['exam','Thi thử'],['traps','Bẫy'],['lib','Thư viện'],['set','⚙ Cài đặt']];
-function header(){
-  $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('');
-  const seen=QS.filter(q=>st(q.id)).length;
-  $('#mini').innerHTML=`<span title="Câu đã làm / tổng">📝 ${seen}/${QS.length}</span><span title="Đã thuộc: chọn chắc chắn và đúng 2 lần">✅ ${QS.filter(q=>mastered(q.id)).length}</span><span title="Đến hạn ôn lại">🔁 ${QS.filter(q=>isDue(q.id)).length}</span>`;
+function nextStudy() {
+  const sess = getSession();
+  if (sess.idx < sess.order.length && sess.ans[sess.order[sess.idx]]) {
+    sess.idx++;
+    sess.curOrd = optOrder();
+    save();
+    render();
+    scrollTo(0, 0);
+  }
+}
+
+function restartStudy(onlyWrong = false) {
+  const sk = currentScopeKey();
+  const pool = currentPool();
+  if (onlyWrong) {
+    const prev = S.sessions[sk];
+    const wrongKeys = prev ? prev.order.filter(k => prev.ans[k] && !prev.ans[k].right) : [];
+    if (wrongKeys.length) {
+      S.sessions[sk] = createSession(pool, wrongKeys);
+      save();
+      render();
+      scrollTo(0, 0);
+      return;
+    }
+  }
+  S.sessions[sk] = createSession(pool);
+  save();
+  render();
+  scrollTo(0, 0);
+}
+
+/* ---------- Tạo nội dung tổng hợp lỗi sai cho Gemini ---------- */
+function buildGeminiPrompt(entries) {
+  if (!entries.length) return '';
+  const header = 'Tôi vừa làm bài trắc nghiệm môn Triết học Mác - Lênin và làm sai các câu dưới đây. Hãy giải thích ngắn gọn, rõ ràng cho từng câu:\n1. Vì sao đáp án tôi chọn là sai.\n2. Vì sao đáp án đúng lại đúng và từ khóa cần nhớ.\n\nDanh sách câu làm sai:';
+  const body = entries.map((e, i) => {
+    const it = e.item;
+    const loc = it.pcode ? `${it.cname} - ${it.pcode}` : it.cname;
+    const chosenText = e.pick != null && it.o[e.pick] != null
+      ? `${L[e.pick]}. ${it.o[e.pick]}`
+      : 'Chưa chọn (bỏ trống)';
+    const rightText = `${L[it.a]}. ${it.o[it.a]}`;
+    return `${i + 1}. [${loc}] Câu ${it.id}: ${it.q}\n- Tôi chọn: ${chosenText}\n- Đáp án đúng: ${rightText}`;
+  }).join('\n\n');
+  return `${header}\n\n${body}`;
+}
+
+function copyText(text, btn) {
+  const done = () => {
+    if (!btn) return;
+    const old = btn.textContent;
+    btn.textContent = 'Đã copy';
+    setTimeout(() => { btn.textContent = old; }, 1600);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  cb();
+}
+
+/* ---------- Nhập đề từ Gemini (lọc sạch ký tự thừa) ---------- */
+const IMPORT_PROMPT = `Tạo cho tôi 40 câu trắc nghiệm về [TÊN CHƯƠNG] dựa trên tài liệu tôi gửi. Trả lời đúng định dạng sau, không thêm lời dẫn, không giải thích và không dùng ký tự trang trí thừa:
+
+### Phần 1: Tên mục nhỏ
+Câu 1: Nội dung câu hỏi?
+A. Phương án
+B. Phương án
+C. Phương án
+D. Phương án
+Đáp án: B
+
+Yêu cầu: Đánh số câu liên tục từ 1, không lặp lại số câu.`;
+
+function cleanText(str) {
+  return String(str || '')
+    .normalize('NFC')
+    .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, '')
+    .replace(/\[cite[^\]]*\]/gi, '')
+    .replace(/\*\*|__|~~|`/g, '')
+    .replace(/\*([^*\n]+)\*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseImport(text) {
+  const parts = [], qs = [], table = {};
+  let q = null, inKey = false, inExpl = false;
+
+  for (const raw of String(text || '').normalize('NFC').split(/\r?\n/)) {
+    const s = cleanText(raw)
+      .replace(/^\d+\t/, '')
+      .replace(/^(?:[*•▪◦\-–—>]+|#{1,6})\s*/, '')
+      .trim();
+    if (!s || /^[-=_*]{3,}$/.test(s)) continue;
+
+    let m;
+    if (q && (m = s.match(/^đáp án(?:\s+đúng)?(?:\s+là)?\s*[:\-–.]?\s*([ABCD])(?![\p{L}])/iu))) {
+      q.a = L.indexOf(m[1].toUpperCase());
+      inExpl = false;
+      continue;
+    }
+    if (/^(?:bảng\s+)?đáp án\b/i.test(s) && !q) { inKey = true; continue; }
+    if (inKey) {
+      for (const p of s.matchAll(/(\d+)\s*[|.:)\-–]?[\s|]*([ABCD])(?![\p{L}])/gu)) {
+        table[p[1]] = L.indexOf(p[2].toUpperCase());
+      }
+      continue;
+    }
+    if (/^giải thích\s*[:\-–]/i.test(s)) { inExpl = true; continue; }
+
+    // Sub-section heading: "Phần 1: ...", "Mục 2: ...", "2.1. ..."
+    if (m = s.match(/^(?:Phần|Mục)\s+(\d+(?:\.\d+)?)\s*[:.\-–]\s*(.+)/i)) {
+      const name = cleanText(m[2].replace(/\s*[—–-]\s*Câu\s+\d+.*$/i, ''));
+      parts.push({ code: `Mục ${m[1]}`, name });
+      q = null; inExpl = false;
+      continue;
+    }
+    if (!q && (m = s.match(/^(\d+\.\d+)\s*[:.\-–]?\s+(.{3,})$/))) {
+      parts.push({ code: m[1], name: cleanText(m[2]) });
+      inExpl = false;
+      continue;
+    }
+
+    if (m = s.match(/^Câu\s+(\d+)\s*(?:\[[^\]]*\])?\s*[:.)\-–]\s*(.*)$/i)) {
+      if (!parts.length) parts.push({ code: 'Mục 1', name: 'Nội dung chung' });
+      q = { id: +m[1], part: parts.length - 1, q: cleanText(m[2]), o: [] };
+      qs.push(q);
+      inExpl = false;
+      continue;
+    }
+    if (!q || inExpl) continue;
+
+    if (m = s.match(/^([ABCD])\s*[.):\-–]\s*(.+)/i)) {
+      const idx = L.indexOf(m[1].toUpperCase());
+      if (idx === q.o.length) q.o.push(cleanText(m[2]));
+      continue;
+    }
+    if (!q.o.length) q.q = cleanText(q.q + ' ' + s);
+  }
+
+  const seen = new Set(), bad = [];
+  for (const x of qs) {
+    if (x.a == null && table[x.id] != null) x.a = table[x.id];
+    if (seen.has(x.id)) bad.push(`Câu ${x.id}: bị trùng số câu`);
+    else if (!x.q || x.o.length !== 4) bad.push(`Câu ${x.id}: cần đủ nội dung và 4 phương án A, B, C, D`);
+    else if (x.a == null || x.a < 0 || x.a > 3) bad.push(`Câu ${x.id}: thiếu đáp án đúng`);
+    seen.add(x.id);
+  }
+
+  const used = parts.map((_, k) => k).filter(k => qs.some(x => x.part === k));
+  qs.forEach(x => { x.part = used.indexOf(x.part); });
+  return {
+    parts: used.map((k, i) => ({
+      code: parts[k].code || `Mục ${i + 1}`,
+      name: parts[k].name
+    })),
+    qs,
+    bad
+  };
+}
+
+function doImport() {
+  const r = parseImport($('#raw').value);
+  const fail = lines => {
+    $('#msg').innerHTML = `<div class="fb bad" style="display:block;font-weight:500">${lines.map(esc).join('<br>')}</div>`;
+  };
+  if (!r.qs.length) {
+    return fail(['Không đọc được câu hỏi nào. Mỗi câu cần bắt đầu bằng "Câu 1:" và 4 phương án A, B, C, D trên từng dòng.']);
+  }
+  if (r.bad.length) {
+    return fail(['Chưa thể lưu, cần kiểm tra lại:', ...r.bad.slice(0, 8), ...(r.bad.length > 8 ? [`và ${r.bad.length - 8} lỗi khác`] : [])]);
+  }
+  const name = cleanText($('#sname').value) || `Chương mới ${sets.length + 1}`;
+  const newSet = { id: 's' + Date.now(), name, parts: r.parts, qs: r.qs };
+  if (!putLS(KEY + ':sets', [...sets, newSet])) {
+    return fail(['Trình duyệt không thể lưu bộ đề (bộ nhớ đầy hoặc đang ở chế độ ẩn danh).']);
+  }
+  sets.push(newSet);
+  S.studyMode = 'chapter';
+  S.studyChapter = newSet.id;
+  S.studyPart = 0;
+  delete S.sessions['all'];
+  save();
+  tab = 'study';
+  render();
+  scrollTo(0, 0);
+}
+
+/* ---------- Giao diện dùng chung ---------- */
+function activeMistakes(scope = 'all') {
+  const m = itemMap();
+  return Object.entries(S.mistakes)
+    .map(([k, info]) => ({ key: k, item: m.get(k), pick: info.pick, count: info.count, at: info.at }))
+    .filter(e => e.item && (scope === 'all' || e.item.cid === scope))
+    .sort((a, b) => b.at - a.at);
+}
+
+const TABS = [
+  ['study', 'Học'],
+  ['exam', 'Thi thử'],
+  ['errors', 'Lỗi sai'],
+  ['lib', 'Thư viện'],
+  ['imp', 'Nhập đề'],
+  ['set', 'Cài đặt']
+];
+
+function renderHeader() {
+  const errCount = activeMistakes('all').length;
+  $('#nav').innerHTML = TABS.map(([k, label]) => {
+    const badge = k === 'errors' && errCount ? `<span class="badge">${errCount}</span>` : '';
+    return `<button data-tab="${k}" class="${k === tab ? 'on' : ''}">${label}${badge}</button>`;
+  }).join('');
   tick();
 }
-function tick(){
-  const c=$('#clock');
-  if(exam&&!exam.done){
-    const left=Math.max(0,Math.round((exam.end-Date.now())/1000));
-    c.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
-    c.className='clock'+(left<60?' low':'');
-    if(!left) submit();
+
+function tick() {
+  const c = $('#clock');
+  if (!c) return;
+  if (exam && !exam.done) {
+    const left = Math.max(0, Math.round((exam.end - Date.now()) / 1000));
+    c.textContent = `Còn ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    c.className = 'clock' + (left < 60 ? ' low' : '');
+    if (!left) submitExam();
     return;
   }
-  c.className='clock';
-  if(!S.exam){c.textContent='';return}
-  const m=Math.floor((new Date(S.exam)-Date.now())/60000);
-  c.textContent=m<=0?'⌛ Đã tới giờ thi':`⏳ còn ${m>=1440?Math.floor(m/1440)+' ngày ':''}${Math.floor(m%1440/60)}h${String(m%60).padStart(2,'0')}`;
-  if(m<360) c.className='clock low';
+  c.className = 'clock';
+  if (!S.examDate) { c.textContent = ''; return; }
+  const mins = Math.floor((new Date(S.examDate) - Date.now()) / 60000);
+  if (mins <= 0) { c.textContent = 'Đã tới giờ thi'; return; }
+  const d = Math.floor(mins / 1440);
+  const h = Math.floor((mins % 1440) / 60);
+  const m = mins % 60;
+  c.textContent = `Còn ${d ? d + ' ngày ' : ''}${h}h${String(m).padStart(2, '0')}`;
+  if (mins < 360) c.className = 'clock low';
 }
-setInterval(tick,1000);
-const meta=(q,extra='')=>`<div class="meta">${extra}<span class="tag">${esc(D.parts[q.part].name)}</span><span class="tag">Câu ${q.id}</span><span class="tag">${esc(q.lo)}</span></div>`;
-const optBtn=(q,i,pos,cls,attr)=>`<button class="opt ${cls}" ${attr}><span class="k">${L[pos]}</span><span>${esc(q.o[i])}</span></button>`;
-const reviewCard=(q,ord,chosen,extra)=>`<div class="card">${meta(q,extra)}<p class="stem">${esc(q.q)}</p><div class="opts">${ord.map((i,p)=>optBtn(q,i,p,i===q.a?'right':i===chosen?'wrong':'dim','disabled')).join('')}</div></div>`;
+setInterval(tick, 1000);
 
-/* ---------- Học ---------- */
-function next(){const q=pick();cur=q?{q,ord:order(),done:null}:null;arm=false;render();scrollTo(0,0)}
-function answer(pos,unsure){
-  if(!cur||cur.done) return;
-  const i=pos==null?null:cur.ord[pos], right=i===cur.q.a;
-  const r=pos==null?'skip':!right?'wrong':(unsure||arm)?'unsure':'sure';
-  cur.done={i,r};last=cur.q.id;record(cur.q.id,r);render();
-}
-function vCram(){
-  const chips=`<div class="meta">${['Cả chương',...D.parts.map(p=>p.code)].map((n,k)=>`<button class="btn ${partF===k-1?'pri':''}" data-part="${k-1}">${n}</button>`).join('')}</div>`;
-  if(!cur) return chips+`<div class="card"><h2>🎉 Đã thuộc hết phần này</h2><p>Thử chuyển sang <b>Thi thử</b>, hoặc học lại từ đầu.</p><button class="btn pri" data-act="again">Học lại phần này</button></div>`;
-  const {q,ord,done}=cur, s=st(q.id);
-  const tag=done?'':!s?'<span class="tag new">Mới</span>':'<span class="tag due">Ôn lại</span>';
-  const opts=ord.map((i,p)=>optBtn(q,i,p,!done?'':i===q.a?'right':i===done.i?'wrong':'dim',done?'disabled':`data-opt="${p}"`)).join('');
-  const msg=done&&{sure:['ok',mastered(q.id)?'Đúng, câu này đã thuộc ✅':'Đúng. Câu sẽ quay lại một lần nữa để kiểm chứng.'],unsure:['warn','Đúng nhưng chưa chắc, sẽ ôn lại sớm.'],wrong:['bad','Sai rồi. Câu này sẽ quay lại sau vài câu.'],skip:['warn','Xem đáp án màu xanh, câu này sẽ quay lại sau vài câu.']}[done.r];
-  return chips+`<div class="banner">Chọn đáp án = <b>chắc chắn</b> · <kbd>Shift</kbd>+chọn hoặc 🤔 = <b>chưa chắc</b> · <kbd>0</kbd> = không biết · <kbd>Enter</kbd> = câu tiếp</div>
-  <div class="card">${meta(q,tag)}<p class="stem">${esc(q.q)}</p><div class="opts">${opts}</div>
-  ${done?`<div class="fb ${msg[0]}">${msg[1]}</div><div class="actions"><button class="btn pri" data-act="next">Câu tiếp →</button></div>`
-  :`<div class="actions"><button class="btn ${arm?'on':''}" data-act="arm">🤔 Chưa chắc</button><button class="btn" data-act="skip">Không biết <kbd>0</kbd></button><span class="sp"></span><span class="hint keys"><kbd>1</kbd>–<kbd>4</kbd> chọn</span></div>`}</div>`;
+function optButton(it, origIdx, pos, cls, attr) {
+  return `<button class="opt ${cls}" ${attr}><span class="k">${L[pos]}</span><span>${esc(it.o[origIdx])}</span></button>`;
 }
 
-/* ---------- Tổng quan ---------- */
-function vDash(){
-  const tries=QS.reduce((a,q)=>a+(st(q.id)?.n||0),0), bad=QS.reduce((a,q)=>a+(st(q.id)?.bad||0),0);
-  return `<div class="card"><h2>Tổng quan</h2><div class="tiles">
-  <div class="tile"><b>${QS.filter(q=>mastered(q.id)).length}/40</b><span class="hint">đã thuộc</span></div>
-  <div class="tile"><b>${QS.filter(q=>st(q.id)).length}/40</b><span class="hint">đã làm</span></div>
-  <div class="tile"><b>${tries?Math.round(100*(tries-bad)/tries)+'%':'–'}</b><span class="hint">tỉ lệ đúng khi học</span></div></div>
-  <h3>Theo từng phần</h3>${D.parts.map((p,k)=>{const a=QS.filter(q=>q.part===k),m=a.filter(q=>mastered(q.id)).length,w=a.filter(q=>st(q.id)&&!mastered(q.id)).length;
-  return `<div>${p.code} · ${esc(p.name)} <span class="hint">${m}/${a.length} thuộc, ${w} đang học</span><div class="bar"><i style="width:${100*m/a.length}%"></i><u style="width:${100*w/a.length}%"></u></div></div>`}).join('')}
-  ${S.hist.length?`<h3>Các lần thi thử</h3>${S.hist.slice(-8).reverse().map(h=>`<div class="lib">${esc(h.at)} · <b>${h.ok}/${h.n}</b> · ${(10*h.ok/h.n).toFixed(1)} điểm</div>`).join('')}`:''}</div>`;
+function reviewCard(it, ord, chosen, badgeHtml) {
+  const loc = it.pcode ? `${it.pcode} ${it.pname}` : it.pname;
+  return `<div class="card">
+    <div class="meta">${badgeHtml}<span class="tag">${esc(it.cname)}</span><span class="tag">${esc(loc)}</span><span class="tag">Câu ${it.id}</span></div>
+    <p class="stem">${esc(it.q)}</p>
+    <div class="opts">${ord.map((origIdx, pos) => {
+      const cls = origIdx === it.a ? 'right' : origIdx === chosen ? 'wrong' : 'dim';
+      return optButton(it, origIdx, pos, cls, 'disabled');
+    }).join('')}</div>
+  </div>`;
 }
 
-/* ---------- Thi thử ---------- */
-function startExam(n,min){exam={items:mix(QS).slice(0,n).map(q=>({q,ord:order(),pick:null})),end:Date.now()+min*60000,done:false};render();scrollTo(0,0)}
-function submit(){
-  exam.done=true;exam.ok=exam.items.filter(x=>x.pick===x.q.a).length;
-  exam.items.forEach(x=>{if(x.pick!==x.q.a) record(x.q.id,x.pick==null?'skip':'wrong')});
-  S.hist.push({at:new Date().toLocaleString('vi-VN'),ok:exam.ok,n:exam.items.length});save();render();scrollTo(0,0);
-}
-function vExam(){
-  if(!exam) return `<div class="card"><h2>Thi thử</h2><p class="hint">Câu được bốc ngẫu nhiên, chỉ hiện đáp án sau khi nộp. Câu sai sẽ được đưa lại vào phần Học.</p>
-  <div class="actions"><button class="btn pri" data-exam="10,8">10 câu · 8 phút</button><button class="btn pri" data-exam="20,15">20 câu · 15 phút</button><button class="btn pri" data-exam="40,30">40 câu · 30 phút</button></div></div>`;
-  if(exam.done) return `<div class="card"><h2>${(10*exam.ok/exam.items.length).toFixed(1)} điểm</h2><p>Đúng ${exam.ok}/${exam.items.length} câu.</p><button class="btn pri" data-act="newexam">Thi lại</button></div>`+
-    exam.items.map(x=>reviewCard(x.q,x.ord,x.pick,x.pick===x.q.a?'<span class="tag ok">Đúng</span>':`<span class="tag due">${x.pick==null?'Bỏ trống':'Sai'}</span>`)).join('');
-  return exam.items.map((x,n)=>`<div class="card"><div class="meta"><span class="tag">${n+1}/${exam.items.length}</span></div><p class="stem">${esc(x.q.q)}</p><div class="opts">${x.ord.map((i,p)=>optBtn(x.q,i,p,x.pick===i?'picked':'',`data-ex="${n},${i}"`)).join('')}</div></div>`).join('')+
-    `<div class="actions"><button class="btn pri" data-act="submit" id="sub">Nộp bài (${exam.items.filter(x=>x.pick!=null).length}/${exam.items.length})</button><button class="btn" data-act="newexam">Huỷ</button></div>`;
+/* ---------- Tab: Học ---------- */
+function vStudy() {
+  ensureValidSelection();
+  const chapters = allChapters();
+  const ch = findChapter(S.studyChapter);
+  const sess = getSession();
+  const map = itemMap();
+
+  const modeBar = `<div class="seg" role="tablist" aria-label="Chế độ học">
+    <button data-smode="all" class="${S.studyMode === 'all' ? 'on' : ''}">Tất cả (trộn)</button>
+    <button data-smode="chapter" class="${S.studyMode === 'chapter' ? 'on' : ''}">Từng chương</button>
+    <button data-smode="part" class="${S.studyMode === 'part' ? 'on' : ''}">Từng mục nhỏ</button>
+  </div>`;
+
+  let filterBar = '';
+  if (S.studyMode === 'chapter' || S.studyMode === 'part') {
+    const chSelect = `<select id="sel-ch" aria-label="Chọn chương">${chapters.map(c =>
+      `<option value="${esc(c.id)}" ${c.id === ch.id ? 'selected' : ''}>${esc(c.name)} (${c.qs.length} câu)</option>`
+    ).join('')}</select>`;
+
+    const partSelect = S.studyMode === 'part'
+      ? `<select id="sel-part" aria-label="Chọn mục nhỏ">${ch.parts.map((p, idx) => {
+          const cnt = ch.qs.filter(q => q.part === idx).length;
+          return `<option value="${idx}" ${idx === S.studyPart ? 'selected' : ''}>${esc(p.code ? `${p.code} - ${p.name}` : p.name)} (${cnt} câu)</option>`;
+        }).join('')}</select>`
+      : '';
+
+    filterBar = `<div class="filters">${chSelect}${partSelect}</div>`;
+  }
+
+  const total = sess.order.length;
+  const answeredKeys = sess.order.filter(k => sess.ans[k]);
+  const okCount = answeredKeys.filter(k => sess.ans[k].right).length;
+  const badCount = answeredKeys.length - okCount;
+  const pctOk = total ? (100 * okCount / total) : 0;
+  const pctBad = total ? (100 * badCount / total) : 0;
+
+  const progressCard = `<div class="card" style="padding:14px 18px">
+    <div class="prog-head">
+      <span><b>${esc(currentScopeLabel())}</b>${sess.retryOnlyWrong ? ' <span class="tag acc">Ôn câu sai</span>' : ''}</span>
+      <div class="prog-stats">
+        <span class="stat-mute">${answeredKeys.length}/${total} câu</span>
+        <span class="stat-ok">Đúng ${okCount}</span>
+        <span class="stat-bad">Sai ${badCount}</span>
+      </div>
+    </div>
+    <div class="bar"><div class="b-ok" style="width:${pctOk}%"></div><div class="b-bad" style="width:${pctBad}%"></div></div>
+  </div>`;
+
+  // Màn hình tổng kết khi hoàn thành toàn bộ số câu trong chế độ hiện tại
+  if (sess.idx >= total) {
+    const acc = total ? Math.round(100 * okCount / total) : 0;
+    const wrongEntries = sess.order
+      .filter(k => sess.ans[k] && !sess.ans[k].right)
+      .map(k => ({ key: k, item: map.get(k), pick: sess.ans[k].pick, ord: sess.ans[k].ord }))
+      .filter(e => e.item);
+
+    // Thống kê chi tiết theo chương hoặc mục nhỏ
+    const groups = new Map();
+    for (const k of sess.order) {
+      const it = map.get(k);
+      if (!it) continue;
+      const gKey = S.studyMode === 'all' ? it.cname : (it.pcode ? `${it.pcode} ${it.pname}` : it.pname);
+      const g = groups.get(gKey) || { ok: 0, total: 0 };
+      g.total++;
+      if (sess.ans[k]?.right) g.ok++;
+      groups.set(gKey, g);
+    }
+
+    const breakdownHtml = groups.size > 1
+      ? `<h3>Đánh giá chi tiết</h3><div class="breakdown">${[...groups.entries()].map(([name, g]) => {
+          const pOk = 100 * g.ok / g.total;
+          const pBad = 100 * (g.total - g.ok) / g.total;
+          return `<div class="b-row">
+            <div class="b-row-top"><span>${esc(name)}</span><span class="hint">${g.ok}/${g.total} đúng</span></div>
+            <div class="bar"><div class="b-ok" style="width:${pOk}%"></div><div class="b-bad" style="width:${pBad}%"></div></div>
+          </div>`;
+        }).join('')}</div>`
+      : '';
+
+    const geminiText = buildGeminiPrompt(wrongEntries);
+    const geminiBox = wrongEntries.length
+      ? `<div class="card">
+          <h3 style="margin-top:0">Tổng hợp lỗi sai gửi Gemini</h3>
+          <p class="hint">Website chỉ chấm đúng/sai, không giải thích đáp án. Copy nội dung dưới đây dán vào Gemini để được giải thích chi tiết lỗi sai.</p>
+          <textarea id="session-gemini" readonly rows="8">${esc(geminiText)}</textarea>
+          <div class="actions">
+            <button class="btn pri" data-act="copy-session-err">Copy gửi Gemini</button>
+            <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+          </div>
+        </div>`
+      : '';
+
+    const wrongCards = wrongEntries.length
+      ? `<h3>Các câu làm sai (${wrongEntries.length})</h3>` +
+        wrongEntries.map(e => reviewCard(e.item, e.ord || [0, 1, 2, 3], e.pick, '<span class="tag bad">Sai</span>')).join('')
+      : '';
+
+    return modeBar + filterBar + `<div class="card">
+      <h2>Hoàn thành chế độ học</h2>
+      <p class="hint">${esc(currentScopeLabel())}</p>
+      <div class="tiles">
+        <div class="tile ok"><b>${okCount}/${total}</b><span class="hint">Câu đúng</span></div>
+        <div class="tile bad"><b>${badCount}</b><span class="hint">Câu sai</span></div>
+        <div class="tile"><b>${acc}%</b><span class="hint">Tỉ lệ chính xác</span></div>
+      </div>
+      ${breakdownHtml}
+      <div class="actions">
+        ${wrongEntries.length ? `<button class="btn pri" data-act="retry-wrong">Làm lại ${wrongEntries.length} câu sai</button>` : ''}
+        <button class="btn ${wrongEntries.length ? '' : 'pri'}" data-act="restart-study">Làm lại toàn bộ</button>
+      </div>
+    </div>` + geminiBox + wrongCards;
+  }
+
+  // Đang làm câu hiện tại
+  const qKey = sess.order[sess.idx];
+  const it = map.get(qKey);
+  if (!it) {
+    restartStudy(false);
+    return '';
+  }
+  const done = sess.ans[qKey];
+  const ord = done ? done.ord : sess.curOrd;
+  const loc = it.pcode ? `${it.pcode} ${it.pname}` : it.pname;
+
+  const optsHtml = ord.map((origIdx, pos) => {
+    let cls = '';
+    if (done) {
+      cls = origIdx === it.a ? 'right' : origIdx === done.pick ? 'wrong' : 'dim';
+    }
+    return optButton(it, origIdx, pos, cls, done ? 'disabled' : `data-opt="${pos}"`);
+  }).join('');
+
+  const fbHtml = done
+    ? `<div class="fb ${done.right ? 'ok' : 'bad'}">
+        <span>${done.right ? 'Chính xác' : `Chưa đúng — Đáp án đúng là ${L[ord.indexOf(it.a)]}`}</span>
+        <button class="btn pri sm" data-act="next">${sess.idx + 1 >= total ? 'Xem kết quả' : 'Câu tiếp theo'}</button>
+      </div>`
+    : `<div class="actions">
+        <span class="hint">Phím 1–4 để chọn đáp án</span>
+        <span class="sp"></span>
+        <button class="btn sm" data-act="restart-study">Làm lại từ đầu</button>
+      </div>`;
+
+  return modeBar + filterBar + progressCard + `<div class="card">
+    <div class="meta">
+      <span class="tag acc">Câu ${sess.idx + 1}/${total}</span>
+      <span class="tag">${esc(it.cname)}</span>
+      <span class="tag">${esc(loc)}</span>
+    </div>
+    <p class="stem">${esc(it.q)}</p>
+    <div class="opts">${optsHtml}</div>
+    ${fbHtml}
+  </div>`;
 }
 
-/* ---------- Bẫy / Thư viện / Cài đặt ---------- */
-function vTraps(){
-  const a=QS.filter(q=>st(q.id)&&(st(q.id).bad||st(q.id).unsure)).sort((x,y)=>(st(y.id).bad*2+st(y.id).unsure)-(st(x.id).bad*2+st(x.id).unsure));
-  return `<div class="banner">Những câu bạn từng sai, bỏ qua hoặc chưa chắc. Câu vấp nhiều nhất nằm trên cùng.</div>`+
-  (a.length?a.map(q=>reviewCard(q,[0,1,2,3],null,`<span class="tag due">sai ${st(q.id).bad} · chưa chắc ${st(q.id).unsure}</span>`)).join(''):'<div class="card">Chưa có câu nào. Làm vài câu ở tab Học trước nhé.</div>');
-}
-const libList=f=>QS.filter(q=>(q.q+' '+q.o.join(' ')).toLowerCase().includes(f.toLowerCase())).map(q=>`<div class="lib"><div><b>Câu ${q.id}.</b> ${esc(q.q)}</div><div class="ans">${L[q.a]}. ${esc(q.o[q.a])}</div></div>`).join('')||'<p class="hint">Không tìm thấy câu nào.</p>';
-const vLib=()=>`<div class="card"><h2>Thư viện</h2><input type="search" id="find" placeholder="Tìm theo từ khoá, ví dụ: nhà nước" aria-label="Tìm câu hỏi"><div id="list">${libList('')}</div></div>`;
-const vSet=()=>`<div class="card"><h2>Cài đặt</h2>
-<div class="field"><label for="when">Giờ thi (để đếm ngược)</label><input type="datetime-local" id="when" value="${esc(S.exam)}"></div>
-<div class="field"><span>Đảo thứ tự đáp án</span><button class="btn ${S.shuffle?'pri':''}" data-act="shuffle">${S.shuffle?'Đang bật':'Đang tắt'}</button></div>
-<div class="field"><span>Giao diện</span><button class="btn" data-act="theme">${S.mode==='dark'?'Tối':'Sáng'}</button></div>
-<div class="field"><span>Xoá tiến độ học</span><button class="btn" data-act="reset" id="reset">Xoá</button></div>
-<p class="hint">Tiến độ được lưu trên trình duyệt này.</p></div>`;
-
-function render(){
-  document.documentElement.dataset.mode=S.mode;
-  $('#main').innerHTML={cram:vCram,dash:vDash,exam:vExam,traps:vTraps,lib:vLib,set:vSet}[tab]();
-  header();
+/* ---------- Tab: Thi thử ---------- */
+function startExam(n, mins) {
+  const pool = examScope === 'all'
+    ? allItems()
+    : allItems().filter(it => it.cid === examScope);
+  const picked = mix(pool).slice(0, Math.min(n, pool.length));
+  exam = {
+    scopeName: examScope === 'all' ? 'Tất cả các chương' : findChapter(examScope).name,
+    items: picked.map(it => ({ it, ord: optOrder(), pick: null })),
+    end: Date.now() + mins * 60000,
+    done: false,
+    ok: 0
+  };
+  render();
+  scrollTo(0, 0);
 }
 
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  const d=b.dataset;
-  if(d.tab){tab=d.tab;render();scrollTo(0,0);return}
-  if(d.opt!=null) return answer(+d.opt,e.shiftKey);
-  if(d.part!=null){partF=+d.part;return next()}
-  if(d.exam) return startExam(...d.exam.split(',').map(Number));
-  if(d.ex){const [n,i]=d.ex.split(',').map(Number);exam.items[n].pick=i;const y=scrollY;render();scrollTo(0,y);return}
-  switch(d.act){
-    case 'next':return next();
-    case 'arm':arm=!arm;return render();
-    case 'skip':return answer(null);
-    case 'again':QS.filter(q=>partF<0||q.part===partF).forEach(q=>{const s=st(q.id);if(s){s.box=0;s.due=S.step}});save();return next();
+function submitExam() {
+  if (!exam || exam.done) return;
+  exam.done = true;
+  exam.ok = exam.items.filter(x => x.pick === x.it.a).length;
+  for (const x of exam.items) {
+    if (x.pick !== x.it.a) recordMistake(x.it.key, x.pick);
+  }
+  S.hist.push({
+    at: new Date().toLocaleString('vi-VN'),
+    scope: exam.scopeName,
+    ok: exam.ok,
+    n: exam.items.length
+  });
+  save();
+  render();
+  scrollTo(0, 0);
+}
+
+function vExam() {
+  if (!exam) {
+    const chapters = allChapters();
+    const pool = examScope === 'all' ? allItems() : allItems().filter(it => it.cid === examScope);
+    const counts = [...new Set([10, 20, 40, pool.length].filter(n => n > 0 && n <= pool.length))].sort((a, b) => a - b);
+
+    const histHtml = S.hist.length
+      ? `<div class="card"><h3 style="margin-top:0">Lịch sử thi thử</h3>${S.hist.slice(-8).reverse().map(h =>
+          `<div class="row"><span>${esc(h.scope)} · <span class="hint">${esc(h.at)}</span></span><b>${h.ok}/${h.n} (${(10 * h.ok / h.n).toFixed(1)}đ)</b></div>`
+        ).join('')}</div>`
+      : '';
+
+    return `<div class="card">
+      <h2>Thi thử</h2>
+      <p class="hint">Câu hỏi được chọn ngẫu nhiên không lặp, chấm điểm sau khi nộp. Các câu sai sẽ tự động lưu vào mục Lỗi sai.</p>
+      <div class="filters" style="margin-top:12px">
+        <select id="exam-scope" aria-label="Phạm vi thi thử">
+          <option value="all" ${examScope === 'all' ? 'selected' : ''}>Tất cả các chương (${allItems().length} câu)</option>
+          ${chapters.map(c => `<option value="${esc(c.id)}" ${examScope === c.id ? 'selected' : ''}>${esc(c.name)} (${c.qs.length} câu)</option>`).join('')}
+        </select>
+      </div>
+      <div class="actions">
+        ${counts.map(n => `<button class="btn pri" data-exam="${n},${Math.ceil(n * 0.75)}">${n} câu (${Math.ceil(n * 0.75)} phút)</button>`).join('')}
+      </div>
+    </div>` + histHtml;
+  }
+
+  if (exam.done) {
+    const total = exam.items.length;
+    const score = (10 * exam.ok / total).toFixed(1);
+    const wrongEntries = exam.items
+      .filter(x => x.pick !== x.it.a)
+      .map(x => ({ item: x.it, pick: x.pick, ord: x.ord }));
+    const geminiText = buildGeminiPrompt(wrongEntries);
+
+    return `<div class="card">
+      <h2>Kết quả: ${score} điểm</h2>
+      <p class="hint">${esc(exam.scopeName)}</p>
+      <div class="tiles">
+        <div class="tile ok"><b>${exam.ok}/${total}</b><span class="hint">Câu đúng</span></div>
+        <div class="tile bad"><b>${total - exam.ok}</b><span class="hint">Câu sai</span></div>
+        <div class="tile"><b>${Math.round(100 * exam.ok / total)}%</b><span class="hint">Tỉ lệ đúng</span></div>
+      </div>
+      <div class="actions">
+        <button class="btn pri" data-act="newexam">Thi lại</button>
+      </div>
+    </div>` +
+    (wrongEntries.length ? `<div class="card">
+      <h3 style="margin-top:0">Tổng hợp lỗi sai gửi Gemini</h3>
+      <p class="hint">Website không giải thích đáp án. Copy nội dung bên dưới dán vào Gemini để xem giải thích chi tiết.</p>
+      <textarea id="exam-gemini" readonly rows="7">${esc(geminiText)}</textarea>
+      <div class="actions">
+        <button class="btn pri" data-act="copy-exam-err">Copy gửi Gemini</button>
+        <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+      </div>
+    </div>` : '') +
+    exam.items.map(x => reviewCard(
+      x.it, x.ord, x.pick,
+      x.pick === x.it.a
+        ? '<span class="tag ok">Đúng</span>'
+        : `<span class="tag bad">${x.pick == null ? 'Bỏ trống' : 'Sai'}</span>`
+    )).join('');
+  }
+
+  const pickedCount = exam.items.filter(x => x.pick != null).length;
+  return exam.items.map((x, n) => `<div class="card">
+    <div class="meta"><span class="tag acc">Câu ${n + 1}/${exam.items.length}</span><span class="tag">${esc(x.it.cname)}</span></div>
+    <p class="stem">${esc(x.it.q)}</p>
+    <div class="opts">${x.ord.map((origIdx, pos) =>
+      optButton(x.it, origIdx, pos, x.pick === origIdx ? 'picked' : '', `data-ex="${n},${origIdx}"`)
+    ).join('')}</div>
+  </div>`).join('') + `<div class="actions">
+    <button class="btn pri" data-act="submit">Nộp bài (${pickedCount}/${exam.items.length})</button>
+    <button class="btn" data-act="newexam">Huỷ bài thi</button>
+  </div>`;
+}
+
+/* ---------- Tab: Lỗi sai (Tổng hợp gửi Gemini) ---------- */
+function vErrors() {
+  const chapters = allChapters();
+  const list = activeMistakes(errFilter);
+  const geminiText = buildGeminiPrompt(list);
+
+  const filterHtml = chapters.length > 1
+    ? `<div class="filters">
+        <select id="err-scope" aria-label="Lọc lỗi sai theo chương">
+          <option value="all" ${errFilter === 'all' ? 'selected' : ''}>Tất cả các chương (${activeMistakes('all').length} câu sai)</option>
+          ${chapters.map(c => `<option value="${esc(c.id)}" ${errFilter === c.id ? 'selected' : ''}>${esc(c.name)} (${activeMistakes(c.id).length})</option>`).join('')}
+        </select>
+      </div>`
+    : '';
+
+  if (!list.length) {
+    return filterHtml + `<div class="card empty">
+      <p style="font-weight:600;color:var(--ink);margin-bottom:4px">Chưa có câu làm sai</p>
+      <p class="hint">Khi bạn làm sai trong phần Học hoặc Thi thử, câu sai sẽ tự động tổng hợp tại đây để bạn copy gửi Gemini giải thích.</p>
+    </div>`;
+  }
+
+  return `<div class="notice">
+    Website chỉ chấm đúng/sai, không chịu trách nhiệm giải thích đáp án. Hãy copy đoạn tổng hợp bên dưới dán vào Gemini để yêu cầu giải thích lỗi sai.
+  </div>` + filterHtml + `<div class="card">
+    <h2 style="margin-bottom:8px">Tổng hợp ${list.length} câu sai gửi Gemini</h2>
+    <textarea id="gemini-box" readonly rows="10">${esc(geminiText)}</textarea>
+    <div class="actions">
+      <button class="btn pri" data-act="copy-all-err">Copy gửi Gemini</button>
+      <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+      <span class="sp"></span>
+      <button class="btn danger" data-act="clear-err">Xoá danh sách lỗi sai</button>
+    </div>
+  </div>` + list.map(e => {
+    const badge = `<span class="tag bad">Sai ${e.count} lần</span>`;
+    const loc = e.item.pcode ? `${e.item.pcode} ${e.item.pname}` : e.item.pname;
+    return `<div class="card">
+      <div class="meta">
+        ${badge}<span class="tag">${esc(e.item.cname)}</span><span class="tag">${esc(loc)}</span><span class="tag">Câu ${e.item.id}</span>
+        <span class="sp"></span>
+        <button class="btn sm" data-rm-err="${esc(e.key)}">Đã hiểu</button>
+      </div>
+      <p class="stem">${esc(e.item.q)}</p>
+      <div class="opts">${[0, 1, 2, 3].map((origIdx, pos) => {
+        const cls = origIdx === e.item.a ? 'right' : origIdx === e.pick ? 'wrong' : 'dim';
+        return optButton(e.item, origIdx, pos, cls, 'disabled');
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Tab: Thư viện ---------- */
+function renderLibItems() {
+  const f = libQuery.trim().toLowerCase();
+  const items = allItems().filter(it => {
+    if (libScope !== 'all' && it.cid !== libScope) return false;
+    if (!f) return true;
+    return (it.q + ' ' + it.o.join(' ') + ' ' + it.pname).toLowerCase().includes(f);
+  });
+  if (!items.length) return '<p class="hint">Không tìm thấy câu hỏi phù hợp.</p>';
+  return items.map(it => `<div class="lib-item">
+    <div class="hint" style="margin-bottom:2px">${esc(it.cname)} · ${esc(it.pcode ? `${it.pcode} ${it.pname}` : it.pname)}</div>
+    <div><b>Câu ${it.id}.</b> ${esc(it.q)}</div>
+    <div class="lib-ans">${L[it.a]}. ${esc(it.o[it.a])}</div>
+  </div>`).join('');
+}
+
+function vLib() {
+  const chapters = allChapters();
+  return `<div class="card">
+    <h2>Thư viện câu hỏi</h2>
+    <div class="filters" style="margin-top:10px">
+      ${chapters.length > 1 ? `<select id="lib-scope" aria-label="Lọc theo chương">
+        <option value="all" ${libScope === 'all' ? 'selected' : ''}>Tất cả các chương (${allItems().length})</option>
+        ${chapters.map(c => `<option value="${esc(c.id)}" ${libScope === c.id ? 'selected' : ''}>${esc(c.name)} (${c.qs.length})</option>`).join('')}
+      </select>` : ''}
+      <input type="search" id="find" value="${esc(libQuery)}" placeholder="Tìm theo từ khoá..." aria-label="Tìm câu hỏi" style="flex:2;min-width:200px">
+    </div>
+    <div id="lib-list">${renderLibItems()}</div>
+  </div>`;
+}
+
+/* ---------- Tab: Nhập đề ---------- */
+function vImport() {
+  return `<div class="card">
+    <h2>Nhập đề từ Gemini</h2>
+    <p class="hint">1. Copy câu lệnh mẫu dưới đây và gửi cho Gemini kèm tài liệu học.</p>
+    <textarea id="prompt" readonly rows="8">${esc(IMPORT_PROMPT)}</textarea>
+    <div class="actions">
+      <button class="btn" data-act="copy-prompt">Copy câu lệnh</button>
+      <a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini</a>
+    </div>
+    <p class="hint" style="margin-top:16px">2. Dán kết quả từ Gemini vào ô bên dưới (hệ thống tự động lọc ký tự thừa).</p>
+    <input type="text" id="sname" placeholder="Tên chương, ví dụ: Chương 2: Chủ nghĩa duy vật biện chứng" aria-label="Tên chương" style="margin-bottom:8px">
+    <textarea id="raw" rows="10" placeholder="Dán nội dung bộ đề vào đây..." aria-label="Nội dung đề"></textarea>
+    <div class="actions"><button class="btn pri" data-act="import">Lưu bộ đề</button></div>
+    <div id="msg" style="margin-top:10px"></div>
+    <p class="hint" style="margin-top:10px">Đề nhập thêm được lưu cục bộ trên trình duyệt này.</p>
+  </div>` + (sets.length ? `<div class="card">
+    <h3 style="margin-top:0">Các chương đã nhập</h3>
+    ${sets.map(x => `<div class="row">
+      <span><b>${esc(x.name)}</b> <span class="hint">(${x.qs.length} câu · ${x.parts.length} mục)</span></span>
+      <button class="btn sm danger" data-del="${esc(x.id)}">Xoá</button>
+    </div>`).join('')}
+  </div>` : '');
+}
+
+/* ---------- Tab: Cài đặt ---------- */
+function vSet() {
+  return `<div class="card">
+    <h2>Cài đặt</h2>
+    <div class="row">
+      <label for="when">Giờ thi (đếm ngược trên thanh tiêu đề)</label>
+      <input type="datetime-local" id="when" value="${esc(S.examDate)}">
+    </div>
+    <div class="row">
+      <span>Trộn thứ tự đáp án A, B, C, D</span>
+      <button class="btn sm ${S.shuffleOpt ? 'pri' : ''}" data-act="shuffle">${S.shuffleOpt ? 'Đang bật' : 'Đang tắt'}</button>
+    </div>
+    <div class="row">
+      <span>Giao diện</span>
+      <button class="btn sm" data-act="theme">${S.mode === 'dark' ? 'Tối' : 'Sáng'}</button>
+    </div>
+    <div class="row">
+      <span>Xoá toàn bộ tiến độ học và lỗi sai</span>
+      <button class="btn sm danger" data-act="reset">Xoá dữ liệu</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Dữ liệu học tập được lưu trực tiếp trên trình duyệt của bạn.</p>
+  </div>`;
+}
+
+/* ---------- Render & Events ---------- */
+function render() {
+  document.documentElement.dataset.mode = S.mode;
+  const views = { study: vStudy, exam: vExam, errors: vErrors, lib: vLib, imp: vImport, set: vSet };
+  $('#main').innerHTML = (views[tab] || vStudy)();
+  renderHeader();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+
+  if (d.tab) { tab = d.tab; render(); scrollTo(0, 0); return; }
+  if (d.smode) { S.studyMode = d.smode; save(); render(); return; }
+  if (d.opt != null) { answerStudy(+d.opt); return; }
+  if (d.exam) { startExam(...d.exam.split(',').map(Number)); return; }
+  if (d.ex) {
+    const [n, origIdx] = d.ex.split(',').map(Number);
+    exam.items[n].pick = origIdx;
+    const y = scrollY;
+    render();
+    scrollTo(0, y);
+    return;
+  }
+  if (d.rmErr) {
+    delete S.mistakes[d.rmErr];
+    save();
+    render();
+    return;
+  }
+  if (d.del) {
+    if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để xoá'; return; }
+    sets = sets.filter(x => x.id !== d.del);
+    putLS(KEY + ':sets', sets);
+    if (S.studyChapter === d.del) { S.studyChapter = 'base'; S.studyPart = 0; }
+    if (examScope === d.del) examScope = 'all';
+    if (errFilter === d.del) errFilter = 'all';
+    if (libScope === d.del) libScope = 'all';
+    delete S.sessions['all'];
+    save();
+    render();
+    return;
+  }
+
+  switch (d.act) {
+    case 'next': return nextStudy();
+    case 'restart-study': return restartStudy(false);
+    case 'retry-wrong': return restartStudy(true);
+    case 'copy-prompt': return copyText(IMPORT_PROMPT, b);
+    case 'copy-session-err': return copyText($('#session-gemini')?.value || '', b);
+    case 'copy-exam-err': return copyText($('#exam-gemini')?.value || '', b);
+    case 'copy-all-err': return copyText($('#gemini-box')?.value || '', b);
+    case 'clear-err':
+      if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để xoá hết'; return; }
+      if (errFilter === 'all') { S.mistakes = {}; }
+      else {
+        for (const e of activeMistakes(errFilter)) delete S.mistakes[e.key];
+      }
+      save(); render(); return;
+    case 'import': return doImport();
     case 'submit':
-      if(exam.items.some(x=>x.pick==null)&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Còn câu trống, bấm lần nữa để nộp';return}
-      return submit();
-    case 'newexam':exam=null;return render();
-    case 'shuffle':S.shuffle=!S.shuffle;save();if(cur&&!cur.done)cur.ord=order();return render();
-    case 'theme':S.mode=S.mode==='dark'?'light':'dark';save();return render();
+      if (exam.items.some(x => x.pick == null) && !d.sure) {
+        d.sure = '1'; b.textContent = 'Còn câu bỏ trống, bấm lại để nộp'; return;
+      }
+      return submitExam();
+    case 'newexam': exam = null; render(); return;
+    case 'shuffle':
+      S.shuffleOpt = !S.shuffleOpt;
+      const sess = getSession();
+      if (sess.idx < sess.order.length && !sess.ans[sess.order[sess.idx]]) {
+        sess.curOrd = optOrder();
+      }
+      save(); render(); return;
+    case 'theme':
+      S.mode = S.mode === 'dark' ? 'light' : 'dark';
+      save(); render(); return;
     case 'reset':
-      if(!d.sure){d.sure=1;b.textContent='Bấm lần nữa để xoá hết';return}
-      S={...fresh(),exam:S.exam,shuffle:S.shuffle,mode:S.mode};save();exam=null;return next();
+      if (!d.sure) { d.sure = '1'; b.textContent = 'Bấm lại để xác nhận'; return; }
+      S = Object.assign(defaultState(), { mode: S.mode, shuffleOpt: S.shuffleOpt, examDate: S.examDate });
+      exam = null;
+      save(); render(); return;
   }
 });
-document.addEventListener('input',e=>{
-  if(e.target.id==='find') $('#list').innerHTML=libList(e.target.value);
-  if(e.target.id==='when'){S.exam=e.target.value;save();tick()}
+
+document.addEventListener('change', e => {
+  const id = e.target.id;
+  if (id === 'sel-ch') { S.studyChapter = e.target.value; S.studyPart = 0; save(); render(); }
+  else if (id === 'sel-part') { S.studyPart = +e.target.value; save(); render(); }
+  else if (id === 'exam-scope') { examScope = e.target.value; render(); }
+  else if (id === 'err-scope') { errFilter = e.target.value; render(); }
+  else if (id === 'lib-scope') { libScope = e.target.value; render(); }
 });
-document.addEventListener('keydown',e=>{
-  if(tab!=='cram'||!cur||e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.key==='Enter'&&cur.done){e.preventDefault();return next()}
-  if(cur.done) return;
-  const m=e.code.match(/^(?:Digit|Numpad)([0-4])$/);
-  if(m) m[1]==='0'?answer(null):answer(m[1]-1,e.shiftKey);
+
+document.addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'find') { libQuery = e.target.value; $('#lib-list').innerHTML = renderLibItems(); }
+  else if (id === 'when') { S.examDate = e.target.value; save(); tick(); }
 });
-next();
+
+document.addEventListener('keydown', e => {
+  if (tab !== 'study' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  const sess = getSession();
+  if (sess.idx >= sess.order.length) return;
+  const done = sess.ans[sess.order[sess.idx]];
+  if (e.key === 'Enter' && done) { e.preventDefault(); nextStudy(); return; }
+  if (done) return;
+  const m = e.code.match(/^(?:Digit|Numpad)([1-4])$/);
+  if (m) answerStudy(+m[1] - 1);
+});
+
+render();
 </script>
 </body>
 </html>
